@@ -1,0 +1,8 @@
+{
+  "name": "dshm-desktop",
+  "productName": "DSHM Desktop",
+  "version": "0.2.0",
+  "type": "module",
+  "main": "main.mjs",
+  "engines": { "electron": "44.11.5" }
+}

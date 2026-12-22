@@ -1,0 +1,10 @@
+PASS private npm tarball and persistent DSH bundle layer dshm-notice@1.0.0
+PASS private npm tarball and persistent DSH bundle layer dshm-notice@1.1.0
+PASS DSH bundle removed. Registry requests: [
+  '/index.json',
+  '/dshm-notice',
+  '/dshm-notice',
+  '/dshm-notice/-/dshm-notice-1.0.0.tgz',
+  '/dshm-notice',
+  '/dshm-notice/-/dshm-notice-1.1.0.tgz'
+]

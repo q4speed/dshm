@@ -1,0 +1,38 @@
+PASS desktop DMG integrity
+PASS copied app signature after ejecting the image
+PASS macOS Launch Services opened a visible DSHM Desktop window and quit cleanly
+Desktop {
+  packaged: true,
+  name: 'DSHM Desktop',
+  version: '0.2.0',
+  windows: 1,
+  visible: true
+}
+PASS native Electron login window, standalone HTTP access denied
+PASS enterprise plugin preloaded, private market, install, upgrade, uninstall
+PASS application menu logout and second login
+PASS loss of manager returns to login in same window
+PASS application quit releases the Host listener
+DSHM: http://127.0.0.1:55270/dshm/login
+PASS anonymous and bad credentials denied, including WS and package downloads
+PASS DSH format 1 index -> {
+  spec: 'dshm-notice@1.1.0',
+  registry: 'http://127.0.0.1:55264/registry/'
+}
+PASS authenticated DSH settings/describe RPC
+PASS DSH Host admission, browser module, authorized WebSocket
+PASS Cordis route, MCP tools/list and skills.get 1.0.0 {
+  skill: '按决定、负责人和期限整理纪要。模板版本 1.0.0',
+  mcp: { state: 'connected', toolCount: 1, connectedAt: 1797906241954 },
+  foreign: false,
+  packageManager: false
+}
+PASS Cordis route, MCP tools/list and skills.get 1.1.0 {
+  skill: '按决定、负责人和期限整理纪要。模板版本 1.1.0',
+  mcp: { state: 'connected', toolCount: 1, connectedAt: 1797906242317 },
+  foreign: false,
+  packageManager: false
+}
+PASS uninstall, package allowlist and isolated skill lookup
+PASS account disabled, socket closed, old cookie and subsequent logins denied
+PASS management service offline, session refused

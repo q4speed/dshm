@@ -1,0 +1,9 @@
+{
+  "exampleOnly": true,
+  "managerVersion": "2.4.1",
+  "clientVersion": "1.8.1",
+  "clientTargets": [
+    { "platform": "macos", "arch": "arm64" },
+    { "platform": "windows", "arch": "x64" }
+  ]
+}

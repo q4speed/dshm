@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>DSHM · 第一批六模块及安装与更新评审</title>
+<style>
+:root{--bg:#f5f7f8;--ink:#172e3b;--muted:#586f7b;--line:#dce4e6;--sea:#006859;--leaf:#d1ecdc;--dark:#102d36}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a{color:#066655;text-underline-offset:3px;text-decoration-color:#8cbbb1}
+a:hover{color:#008b72;text-decoration:underline}
+.layout{max-width:1680px;margin:auto;display:grid;grid-template-columns:228px minmax(0,1fr)}
+aside{align-self:start;position:sticky;top:0;display:flex;flex-direction:column;height:100vh;overflow:auto;padding:30px 16px;background:var(--dark);color:white;gap:18px}
+.logo{font:750 25px/1.35 system-ui;letter-spacing:1px;padding-left:12px;color:#fff;text-decoration:none}
+.logo span{display:block;color:#94d7c1;font-size:12px;letter-spacing:1.3px;margin-top:5px}
+nav{display:grid;gap:4px}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;color:#e3eeef;text-decoration:none;font-weight:540;white-space:nowrap}
+nav a b{font:600 12px/1.5 ui-monospace,monospace;width:22px;color:#81c1b3}
+nav small{margin-left:auto;opacity:.75;font-size:12px;font-variant-numeric:tabular-nums}
+nav a:is(:hover,.on){background:#22434b;color:#fff;text-decoration:none}
+nav a.on{background:var(--leaf);color:#123e38;font-weight:650}
+nav a.on b{color:#147260}
+nav .cases{border:1px solid #5f8c8a;margin-top:11px}
+footer{margin-top:auto;font-size:12px;line-height:1.9;color:#acbec3;padding-left:10px}
+main{padding:0 clamp(15px,3.1vw,54px) 45px;min-width:0}
+.tools{background:var(--bg);display:flex;align-items:center;gap:10px;padding:22px 0;flex-wrap:wrap}
+input,button,select{font:inherit;font-size:14px;color:inherit;border:1px solid #c8d4d9;border-radius:8px;background:white;padding:8px 13px;min-height:41px;max-width:100%}
+button,select{cursor:pointer}
+button:hover{border-color:#218575}
+button.main,.jump{background:var(--sea);color:white;border:1px solid var(--sea);border-radius:8px;font-weight:560}
+button.main:hover,.jump:hover{background:#004f43;color:white;text-decoration:none}
+button:disabled{opacity:.48;cursor:default}
+input{min-width:120px;flex:1}
+.tools label{color:var(--muted);font-size:13px}
+#search{display:flex;gap:7px;flex:1;max-width:570px}
+.tools>button{margin-left:auto}
+article,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:clamp(18px,2.45vw,40px);scroll-margin-top:12px}
+article+article{margin-top:25px}
+header{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+h1,h2,h3{line-height:1.4;margin:0;letter-spacing:-.3px;text-wrap:pretty}
+h1{font-size:clamp(23px,2.1vw,34px)}
+h2{font-size:21px;margin:40px 0 15px;border-top:1px solid var(--line);padding-top:25px}
+h3{font-size:17px;margin:30px 0 10px}
+p,ul,ol{margin:15px 0}
+ol,ul{padding-left:1.5em}
+li{margin:8px 0}
+li::marker{color:var(--sea);font-weight:650}
+strong{color:#113942;font-weight:660}
+article>p:first-of-type{font-size:16px;line-height:1.85;padding:17px 20px;border-radius:8px;background:#ecf6f2;color:#214640;margin-bottom:10px}
+.index{display:flex;gap:5px 14px;flex-wrap:wrap;margin:20px 0 12px;font-size:13px}
+.index a{text-decoration:none;color:#45616e;border-bottom:1px solid var(--line)}
+.index a:hover{color:var(--sea);border-color:var(--sea)}
+.jump{padding:8px 13px;text-decoration:none;font-size:13px}
+.wide{max-width:100%;overflow:auto;border-radius:10px;border:1px solid var(--line);margin:16px 0 21px}
+table{width:100%;min-width:660px;border-spacing:0;table-layout:fixed;font-size:14px;line-height:1.72}
+th,td{text-align:left;vertical-align:top;padding:12px 15px}
+th{background:#eaf0f3;color:#36525e;font-size:13px;font-weight:650}
+td{border-top:1px solid #e2e9ec}
+tr:nth-child(even){background:#f9fbfc}
+tbody tr:hover{background:#f2f9f7}
+td:first-child{font-weight:600;color:#224451}
+td+td,th+th{border-left:1px solid #edf1f2}
+.cols3 th:first-child,.cols4 th:first-child{width:20%}
+.cols3 th:nth-child(2){width:38%}
+.cols4 th:nth-child(2){width:25%}
+.cols4 th:nth-child(3){width:25%}
+#overview .cols4 th:first-child{width:15%}
+#overview .cols3:first-child th:first-child{width:15%}
+#S .cols5 th:first-child{width:21%}
+#S .cols5 th:nth-child(n+2):nth-child(-n+4){width:11%}
+.items{min-width:750px}
+.items th:first-child,#cases th:first-child{width:70px}
+.items th:nth-child(2),#cases th:nth-child(3){width:88px}
+.items th:nth-child(3),#cases th:nth-child(4){width:19%}
+.items th:nth-child(4),#cases th:nth-child(5){width:86px}
+#cases table{min-width:855px}
+#cases th:nth-child(2){width:114px}
+.tag{color:#00624e;background:#d7f3e7;font-size:12px;font-weight:650;letter-spacing:.4px;display:inline-block;line-height:1.6;padding:2px 8px;border-radius:5px;vertical-align:middle;white-space:nowrap;margin-right:5px}
+.tag.wb{background:#e3efff;color:#205489}
+.tag.more{background:#efe8fc;color:#64429a}
+.tag.dsh{background:#e4ebef;color:#36505b}
+.tag.wait{background:#ffedd4;color:#8f4c07}
+code{font:13px/1.7 ui-monospace,monospace;background:#edf3f5;color:#294455;padding:2px 4px;border-radius:4px}
+pre{background:var(--dark);color:#ecffff;overflow:auto;border-radius:10px;padding:18px}
+pre code{color:inherit;background:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;align-items:center}
+.muted,.total{color:var(--muted);font-size:14px}
+#hits a{display:block;text-decoration:none;color:#263e49;font-size:14px;border-top:1px solid var(--line);padding:13px 0}
+#hits a:hover{background:#f4f8fa}
+#hits a b{display:block;color:var(--sea)}
+:target:not(article),.found{background:#fff2ce!important}
+#cases:target{background:white!important}
+[hidden]{display:none!important}
+@media(max-width:980px){
+.layout{display:block}
+aside{height:auto;position:static;padding:16px;gap:13px}
+.logo{font-size:20px;padding-left:0}
+.logo span{display:inline;padding-left:10px}
+nav{display:flex;flex-wrap:wrap;gap:5px}
+nav a,nav .cases{padding:5px 9px;font-size:14px;margin:0;border:1px solid #456169;gap:5px}
+nav a b,nav small,footer,.tools label{display:none}
+.tools{padding:15px 0}.tools button{white-space:nowrap}
+#search{max-width:none}
+}
+@media(max-width:640px){
+body{font-size:14.5px}
+main{padding:0 9px 30px}
+aside{padding:14px 11px}
+nav a,nav .cases{padding:5px 8px;font-size:13px}
+article,.panel{padding:18px 15px}
+article>p:first-of-type{font-size:14px;padding:11px}
+h2{font-size:18px;margin:25px 0 12px;padding-top:21px}
+.tools{gap:6px}.tools>button{display:none}
+.filters input{flex-basis:100%}
+.wide{border:0;border-radius:0;overflow:visible}
+table,thead,tbody,tr,td{display:block;width:100%;min-width:0!important}
+thead{display:none}
+tbody tr{border:1px solid var(--line);margin-bottom:14px;border-radius:9px;overflow:hidden}
+td{font-size:14px;padding:10px 12px;display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;border-left:none!important}
+td:first-child{background:#eaf1f3;border:0}
+td:before{content:attr(data-name);font-size:12px;color:#47616e;padding-top:1px;font-weight:600}
+td>div{min-width:0}
+tr:target td:first-child{background:#ffe69f}
+}
+@media print{
+body{background:white;font-size:10pt}
+aside,.tools,.index,#hits,#cases,.jump{display:none!important}
+.layout,main{display:block;padding:0}
+#chapters,article[hidden],article{display:block!important;border:none;padding:0}
+article+article{break-before:page}
+.wide{overflow:visible;border:none}
+table{min-width:0!important;font-size:9pt}
+th,td{padding:5px}
+tr,h2,h3{break-inside:avoid}
+h2,h3{break-after:avoid}
+a{color:inherit}
+}
+</style>
+<div class="layout">
+<aside>
+<a class="logo" href="#overview">DSHM<span>第一批 · 开发评审稿</span></a>
+<nav>@@nav@@<a class="cases" href="#cases"><b>✓</b>验收清单<small>@@count@@</small></a><a href="#all"><b>↧</b>连续阅读</a></nav>
+<footer>6 个业务模块 + 安装与更新<br>@@count@@ 项验收 · @@refs@@ 个参考链接<br>正文和筛选均可离线使用<br>查阅原文需要网络</footer>
+</aside>
+<main>
+<div class="tools">
+<form id="search"><input type="search" id="term" placeholder="全文搜索，如 个人模型、撤权、S05" aria-label="搜索全部章节"><button>搜索</button></form>
+<button id="print">打印全部章节</button>
+</div>
+<section id="hits" class="panel" hidden><h1>搜索结果</h1><p class="muted"></p><div></div></section>
+<section id="cases" class="panel" hidden>
+<header><h1>开发与验收清单</h1><button id="save" class="main">导出当前结果 CSV</button></header>
+<p class="muted">来源表示需求的主要依据。验收场景由 DSHM 拟定，尚未实际验收。点击编号查看所在章节。</p>
+<div class="filters">
+<select id="mod" aria-label="模块与交付"><option value="">全部模块与交付</option></select>
+<select id="basis" aria-label="需求来源"><option value="">全部来源</option></select>
+<select id="owner" aria-label="牵头方"><option value="">全部牵头方</option></select>
+<input type="search" id="q" aria-label="筛选清单" placeholder="编号、功能或验收内容">
+<button id="reset">清空条件</button>
+</div>
+<div class="total" aria-live="polite"></div>
+<div class="wide"><table><thead><tr>@@headers@@</tr></thead><tbody>@@rows@@</tbody></table></div>
+</section>
+<div id="chapters">@@articles@@</div>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s), many=s=>Array.from(document.querySelectorAll(s))
+const articles=many("article"), rows=many("#cases tbody tr")
+const vals=row=>Array.from(row.cells,c=>c.textContent.trim())
+const filters=[["#mod",1],["#basis",2],["#owner",4]]
+for(const table of many('table')){
+  const labels=vals(table.rows[0])
+  for(const row of table.tBodies[0].rows){
+    Array.from(row.cells).forEach((td,j)=>{
+      td.dataset.name=labels[j]
+      const body=document.createElement('div')
+      body.append(...td.childNodes)
+      td.append(body)
+    })
+  }
+}
+const matches=(data,q)=>q.trim().toLowerCase().split(/\s+/).every(word=>data.toLowerCase().includes(word))
+function filter(){
+  for(const row of rows){
+    const v=vals(row)
+    row.hidden=!filters.every(([id,i])=>!$(id).value||$(id).value===v[i])||!matches(v.join(' '),$('#q').value)
+  }
+  const n=rows.filter(r=>!r.hidden).length
+  $('.total').textContent=n?'显示 '+n+' / '+rows.length+' 项':'没有符合条件的记录，请调整筛选条件。'
+  $('#save').disabled=!n
+}
+for (const [id,i] of filters){
+  for(const name of new Set(rows.map(row=>vals(row)[i])))$(id).add(new Option(name,name))
+  $(id).onchange=filter
+}
+$('#q').oninput=filter
+function reset(){
+  filters.forEach(([id])=>$(id).value='')
+  $('#q').value=''
+  filter()
+}
+$('#reset').onclick=reset
+$('#print').onclick=()=>window.print()
+$('#save').onclick=()=>{
+  const list=[$('#cases thead tr'),...rows.filter(r=>!r.hidden)]
+  const csv=list.map(row=>vals(row).map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}))
+  a.download='DSHM-第一批验收-'+(list.length-1)+'项.csv'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+const sections=many('article p,article li,article tbody tr,article h2,article h3')
+sections.forEach((el,i)=>{if(!el.id)el.id='part'+i})
+function search(q){
+  $('#term').value=q
+  const block=$('#hits div')
+  block.replaceChildren()
+  for(const item of sections){
+    const value=item.tagName==='TR'?vals(item).join(' · '):item.textContent.trim()
+    if(!matches(value,q))continue
+    const a=document.createElement('a'), b=document.createElement('b')
+    b.textContent=item.closest('article').querySelector('h1').textContent
+    a.href='#'+item.id
+    a.append(b,value)
+    block.append(a)
+  }
+  $('#hits p').textContent='“'+q+'” · '+block.childElementCount+' 条匹配，点击结果跳转至原文。'
+}
+$('#search').onsubmit=e=>{
+  e.preventDefault()
+  const q=$('#term').value.trim()
+  location.hash=q?'find='+encodeURIComponent(q):'overview'
+}
+function view(){
+  const key=location.hash.slice(1)||'overview'
+  const table=key==='cases'||key.startsWith('cases-'), finding=key.startsWith('find=')
+  const target=document.getElementById(key)
+  const active=target?.closest('article')||articles[0]
+  $('#hits').hidden=!finding
+  $('#cases').hidden=!table
+  $('#chapters').hidden=table||finding
+  for(const s of articles)s.hidden=key!=='all'&&s!==active
+  const navId=table?'cases':finding?'':key==='all'?'all':active.id
+  for(const link of many('nav a'))link.classList.toggle('on',link.hash==='#'+navId)
+  if(table){
+    if(key.startsWith('cases-')){
+      reset()
+      const row=rows.find(r=>vals(r)[0].startsWith(key.slice(6)))
+      if(row)$('#mod').value=vals(row)[1]
+    }
+    filter()
+  }
+  if(finding){
+    let q=key.slice(5)
+    try{q=decodeURIComponent(q)}catch{}
+    search(q)
+  }
+  window.scrollTo(0,0)
+  if(target&&target.closest('article')&&target!==active){
+    target.scrollIntoView({block:'center'})
+  }else if(innerWidth<=980&&location.hash)document.querySelector('main').scrollIntoView()
+}
+window.addEventListener('hashchange',view)
+view()
+</script>
+</html>

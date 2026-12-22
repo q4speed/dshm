@@ -1,0 +1,47 @@
+正在检查“Protective Master Boot Record（MBR：0）”的校验和…
+Protective Master Boot Record（MBR：0）：已验证CRC32 $A40CC5F7
+正在检查“GPT Header（Primary GPT Header：1）”的校验和…
+    GPT Header（Primary GPT Header：1）：已验证CRC32 $88C763FC
+正在检查“GPT Partition Data（Primary GPT Table：2）”的校验和…
+GPT Partition Data（Primary GPT Table：已验证CRC32 $043917AB
+正在检查“（Apple_Free：3）”的校验和…
+                      （Apple_Free：3）：已验证CRC32 $00000000
+正在检查“disk image（Apple_HFS：4）”的校验和…
+             disk image（Apple_HFS：4）：已验证CRC32 $D92D479A
+正在检查“（Apple_Free：5）”的校验和…
+                      （Apple_Free：5）：已验证CRC32 $00000000
+正在检查“GPT Partition Data（Backup GPT Table：6）”的校验和…
+GPT Partition Data（Backup GPT Table：：已验证CRC32 $043917AB
+正在检查“GPT Header（Backup GPT Header：7）”的校验和…
+     GPT Header（Backup GPT Header：7）：已验证CRC32 $CCEF8AF4
+已验证CRC32 $3418824E
+预计CRC32 $3418824E
+/dev/disk4          	GUID_partition_scheme          	
+/dev/disk4s1        	Apple_HFS                      	[temporary mount]
+PASS packaged executable + independent manager, no system Node, dsh, npm or pnpm on PATH
+DSHM: http://127.0.0.1:49856/dshm/login
+PASS anonymous and bad credentials denied, including WS and package downloads
+PASS DSH format 1 index -> {
+  spec: 'dshm-notice@1.1.0',
+  registry: 'http://127.0.0.1:49826/registry/'
+}
+PASS browser submitted credentials and received DSHM cookie
+PASS authenticated DSH settings/describe RPC
+PASS DSH Host admission, browser module, authorized WebSocket
+PASS Cordis route, MCP tools/list and skills.get 1.0.0 {
+  skill: '按决定、负责人和期限整理纪要。模板版本 1.0.0',
+  mcp: { state: 'connected', toolCount: 1, connectedAt: 1797904699915 },
+  foreign: false,
+  packageManager: false
+}
+PASS Cordis route, MCP tools/list and skills.get 1.1.0 {
+  skill: '按决定、负责人和期限整理纪要。模板版本 1.1.0',
+  mcp: { state: 'connected', toolCount: 1, connectedAt: 1797904700287 },
+  foreign: false,
+  packageManager: false
+}
+PASS uninstall, package allowlist and isolated skill lookup
+PASS real browser sidebar, main page, install, upgrade and uninstall
+PASS account disabled, socket closed, old cookie and subsequent logins denied
+PASS management service offline, session refused
+"disk4" ejected.

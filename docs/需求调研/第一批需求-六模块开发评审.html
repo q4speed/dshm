@@ -1,0 +1,3043 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>DSHM · 第一批六模块及安装与更新评审</title>
+<style>
+:root{--bg:#f5f7f8;--ink:#172e3b;--muted:#586f7b;--line:#dce4e6;--sea:#006859;--leaf:#d1ecdc;--dark:#102d36}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a{color:#066655;text-underline-offset:3px;text-decoration-color:#8cbbb1}
+a:hover{color:#008b72;text-decoration:underline}
+.layout{max-width:1680px;margin:auto;display:grid;grid-template-columns:228px minmax(0,1fr)}
+aside{align-self:start;position:sticky;top:0;display:flex;flex-direction:column;height:100vh;overflow:auto;padding:30px 16px;background:var(--dark);color:white;gap:18px}
+.logo{font:750 25px/1.35 system-ui;letter-spacing:1px;padding-left:12px;color:#fff;text-decoration:none}
+.logo span{display:block;color:#94d7c1;font-size:12px;letter-spacing:1.3px;margin-top:5px}
+nav{display:grid;gap:4px}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;color:#e3eeef;text-decoration:none;font-weight:540;white-space:nowrap}
+nav a b{font:600 12px/1.5 ui-monospace,monospace;width:22px;color:#81c1b3}
+nav small{margin-left:auto;opacity:.75;font-size:12px;font-variant-numeric:tabular-nums}
+nav a:is(:hover,.on){background:#22434b;color:#fff;text-decoration:none}
+nav a.on{background:var(--leaf);color:#123e38;font-weight:650}
+nav a.on b{color:#147260}
+nav .cases{border:1px solid #5f8c8a;margin-top:11px}
+footer{margin-top:auto;font-size:12px;line-height:1.9;color:#acbec3;padding-left:10px}
+main{padding:0 clamp(15px,3.1vw,54px) 45px;min-width:0}
+.tools{background:var(--bg);display:flex;align-items:center;gap:10px;padding:22px 0;flex-wrap:wrap}
+input,button,select{font:inherit;font-size:14px;color:inherit;border:1px solid #c8d4d9;border-radius:8px;background:white;padding:8px 13px;min-height:41px;max-width:100%}
+button,select{cursor:pointer}
+button:hover{border-color:#218575}
+button.main,.jump{background:var(--sea);color:white;border:1px solid var(--sea);border-radius:8px;font-weight:560}
+button.main:hover,.jump:hover{background:#004f43;color:white;text-decoration:none}
+button:disabled{opacity:.48;cursor:default}
+input{min-width:120px;flex:1}
+.tools label{color:var(--muted);font-size:13px}
+#search{display:flex;gap:7px;flex:1;max-width:570px}
+.tools>button{margin-left:auto}
+article,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:clamp(18px,2.45vw,40px);scroll-margin-top:12px}
+article+article{margin-top:25px}
+header{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+h1,h2,h3{line-height:1.4;margin:0;letter-spacing:-.3px;text-wrap:pretty}
+h1{font-size:clamp(23px,2.1vw,34px)}
+h2{font-size:21px;margin:40px 0 15px;border-top:1px solid var(--line);padding-top:25px}
+h3{font-size:17px;margin:30px 0 10px}
+p,ul,ol{margin:15px 0}
+ol,ul{padding-left:1.5em}
+li{margin:8px 0}
+li::marker{color:var(--sea);font-weight:650}
+strong{color:#113942;font-weight:660}
+article>p:first-of-type{font-size:16px;line-height:1.85;padding:17px 20px;border-radius:8px;background:#ecf6f2;color:#214640;margin-bottom:10px}
+.index{display:flex;gap:5px 14px;flex-wrap:wrap;margin:20px 0 12px;font-size:13px}
+.index a{text-decoration:none;color:#45616e;border-bottom:1px solid var(--line)}
+.index a:hover{color:var(--sea);border-color:var(--sea)}
+.jump{padding:8px 13px;text-decoration:none;font-size:13px}
+.wide{max-width:100%;overflow:auto;border-radius:10px;border:1px solid var(--line);margin:16px 0 21px}
+table{width:100%;min-width:660px;border-spacing:0;table-layout:fixed;font-size:14px;line-height:1.72}
+th,td{text-align:left;vertical-align:top;padding:12px 15px}
+th{background:#eaf0f3;color:#36525e;font-size:13px;font-weight:650}
+td{border-top:1px solid #e2e9ec}
+tr:nth-child(even){background:#f9fbfc}
+tbody tr:hover{background:#f2f9f7}
+td:first-child{font-weight:600;color:#224451}
+td+td,th+th{border-left:1px solid #edf1f2}
+.cols3 th:first-child,.cols4 th:first-child{width:20%}
+.cols3 th:nth-child(2){width:38%}
+.cols4 th:nth-child(2){width:25%}
+.cols4 th:nth-child(3){width:25%}
+#overview .cols4 th:first-child{width:15%}
+#overview .cols3:first-child th:first-child{width:15%}
+#S .cols5 th:first-child{width:21%}
+#S .cols5 th:nth-child(n+2):nth-child(-n+4){width:11%}
+.items{min-width:750px}
+.items th:first-child,#cases th:first-child{width:70px}
+.items th:nth-child(2),#cases th:nth-child(3){width:88px}
+.items th:nth-child(3),#cases th:nth-child(4){width:19%}
+.items th:nth-child(4),#cases th:nth-child(5){width:86px}
+#cases table{min-width:855px}
+#cases th:nth-child(2){width:114px}
+.tag{color:#00624e;background:#d7f3e7;font-size:12px;font-weight:650;letter-spacing:.4px;display:inline-block;line-height:1.6;padding:2px 8px;border-radius:5px;vertical-align:middle;white-space:nowrap;margin-right:5px}
+.tag.wb{background:#e3efff;color:#205489}
+.tag.more{background:#efe8fc;color:#64429a}
+.tag.dsh{background:#e4ebef;color:#36505b}
+.tag.wait{background:#ffedd4;color:#8f4c07}
+code{font:13px/1.7 ui-monospace,monospace;background:#edf3f5;color:#294455;padding:2px 4px;border-radius:4px}
+pre{background:var(--dark);color:#ecffff;overflow:auto;border-radius:10px;padding:18px}
+pre code{color:inherit;background:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;align-items:center}
+.muted,.total{color:var(--muted);font-size:14px}
+#hits a{display:block;text-decoration:none;color:#263e49;font-size:14px;border-top:1px solid var(--line);padding:13px 0}
+#hits a:hover{background:#f4f8fa}
+#hits a b{display:block;color:var(--sea)}
+:target:not(article),.found{background:#fff2ce!important}
+#cases:target{background:white!important}
+[hidden]{display:none!important}
+@media(max-width:980px){
+.layout{display:block}
+aside{height:auto;position:static;padding:16px;gap:13px}
+.logo{font-size:20px;padding-left:0}
+.logo span{display:inline;padding-left:10px}
+nav{display:flex;flex-wrap:wrap;gap:5px}
+nav a,nav .cases{padding:5px 9px;font-size:14px;margin:0;border:1px solid #456169;gap:5px}
+nav a b,nav small,footer,.tools label{display:none}
+.tools{padding:15px 0}.tools button{white-space:nowrap}
+#search{max-width:none}
+}
+@media(max-width:640px){
+body{font-size:14.5px}
+main{padding:0 9px 30px}
+aside{padding:14px 11px}
+nav a,nav .cases{padding:5px 8px;font-size:13px}
+article,.panel{padding:18px 15px}
+article>p:first-of-type{font-size:14px;padding:11px}
+h2{font-size:18px;margin:25px 0 12px;padding-top:21px}
+.tools{gap:6px}.tools>button{display:none}
+.filters input{flex-basis:100%}
+.wide{border:0;border-radius:0;overflow:visible}
+table,thead,tbody,tr,td{display:block;width:100%;min-width:0!important}
+thead{display:none}
+tbody tr{border:1px solid var(--line);margin-bottom:14px;border-radius:9px;overflow:hidden}
+td{font-size:14px;padding:10px 12px;display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;border-left:none!important}
+td:first-child{background:#eaf1f3;border:0}
+td:before{content:attr(data-name);font-size:12px;color:#47616e;padding-top:1px;font-weight:600}
+td>div{min-width:0}
+tr:target td:first-child{background:#ffe69f}
+}
+@media print{
+body{background:white;font-size:10pt}
+aside,.tools,.index,#hits,#cases,.jump{display:none!important}
+.layout,main{display:block;padding:0}
+#chapters,article[hidden],article{display:block!important;border:none;padding:0}
+article+article{break-before:page}
+.wide{overflow:visible;border:none}
+table{min-width:0!important;font-size:9pt}
+th,td{padding:5px}
+tr,h2,h3{break-inside:avoid}
+h2,h3{break-after:avoid}
+a{color:inherit}
+}
+</style>
+<div class="layout">
+<aside>
+<a class="logo" href="#overview">DSHM<span>第一批 · 开发评审稿</span></a>
+<nav><a href="#overview"><b>00</b>范围与约定</a><a href="#A"><b>A</b>账号与认证<small>9</small></a><a href="#T"><b>T</b>工具管理<small>12</small></a><a href="#S"><b>S</b>安全策略<small>14</small></a><a href="#D"><b>D</b>数据统计<small>15</small></a><a href="#M"><b>M</b>模型管理<small>12</small></a><a href="#E"><b>E</b>企业设置<small>12</small></a><a href="#U"><b>U</b>安装与更新<small>12</small></a><a href="#plan"><b>07</b>联调与决策</a><a class="cases" href="#cases"><b>✓</b>验收清单<small>86</small></a><a href="#all"><b>↧</b>连续阅读</a></nav>
+<footer>6 个业务模块 + 安装与更新<br>86 项验收 · 60 个参考链接<br>正文和筛选均可离线使用<br>查阅原文需要网络</footer>
+</aside>
+<main>
+<div class="tools">
+<form id="search"><input type="search" id="term" placeholder="全文搜索，如 个人模型、撤权、S05" aria-label="搜索全部章节"><button>搜索</button></form>
+<button id="print">打印全部章节</button>
+</div>
+<section id="hits" class="panel" hidden><h1>搜索结果</h1><p class="muted"></p><div></div></section>
+<section id="cases" class="panel" hidden>
+<header><h1>开发与验收清单</h1><button id="save" class="main">导出当前结果 CSV</button></header>
+<p class="muted">来源表示需求的主要依据。验收场景由 DSHM 拟定，尚未实际验收。点击编号查看所在章节。</p>
+<div class="filters">
+<select id="mod" aria-label="模块与交付"><option value="">全部模块与交付</option></select>
+<select id="basis" aria-label="需求来源"><option value="">全部来源</option></select>
+<select id="owner" aria-label="牵头方"><option value="">全部牵头方</option></select>
+<input type="search" id="q" aria-label="筛选清单" placeholder="编号、功能或验收内容">
+<button id="reset">清空条件</button>
+</div>
+<div class="total" aria-live="polite"></div>
+<div class="wide"><table><thead><tr><th>编号</th><th>模块</th><th>需求来源</th><th>功能</th><th>牵头</th><th>验收场景与预期</th></tr></thead><tbody><tr><td><a href="#A01">A01</a></td><td>账号与认证</td><td><span class="tag fixed">已定</span></td><td>账号即登录资格</td><td>管理端</td><td>新建未分配任何资源的甲可登录并看到空状态。不存在的乙不能登录，全程没有席位配置步骤。</td></tr>
+<tr><td><a href="#A02">A02</a></td><td>账号与认证</td><td><span class="tag fixed">已定</span></td><td>账号增删改查</td><td>管理端</td><td>登录名大小写重复被拒，修改显示名不改变授权，搜索和筛选结果一致，删除后旧身份不可用。</td></tr>
+<tr><td><a href="#A03">A03</a></td><td>账号与认证</td><td><span class="tag fixed">已定</span></td><td>禁用与启用</td><td>管理端</td><td>甲在两台设备登录，禁用后两端均不能新调企业或个人模型。重新启用时旧令牌仍不可用。</td></tr>
+<tr><td><a href="#A04">A04</a></td><td>账号与认证</td><td><span class="tag fixed">已定</span></td><td>地址维护与切换</td><td>客户端</td><td>新增、编辑、测试、设默认、删除，重启记住选择。两套实例同名成员的资源、对话和凭据互不可见。</td></tr>
+<tr><td><a href="#A05">A05</a></td><td>账号与认证</td><td><span class="tag more">补充</span></td><td>管理权限</td><td>管理端</td><td>员工直接请求管理接口为 403，并发停用不能导致无可用管理员。</td></tr>
+<tr><td><a href="#A06">A06</a></td><td>账号与认证</td><td><span class="tag more">补充</span></td><td>改密及设备下线</td><td>管理端</td><td>重置撤销所有会话，临时密码使用一次后失效。单独下线设备 A 不影响设备 B。</td></tr>
+<tr><td><a href="#A07">A07</a></td><td>账号与认证</td><td><span class="tag more">补充</span></td><td>失联与恢复</td><td>Host</td><td>管理端断连时保留草稿，过期后包括后台命令均不得启动，服务恢复先重验再允许调用。</td></tr>
+<tr><td><a href="#A08">A08</a></td><td>账号与认证</td><td><span class="tag more">补充</span></td><td>批量停用</td><td>管理端</td><td>选中普通成员和当前管理员，预览标出不可操作项，执行后仅目标成员失效并有逐项结果。</td></tr>
+<tr><td><a href="#A09">A09</a></td><td>账号与认证</td><td><span class="tag fixed">已定</span></td><td>企业微信等登录方式预留</td><td>管理端</td><td>首批核对账号与登录方式可分开扩展，本地登录不依赖外网。企业微信实际登录和账号绑定留待后续接入验收。</td></tr>
+<tr><td><a href="#T01">T01</a></td><td>工具管理</td><td><span class="tag fixed">已定</span></td><td>三类资源目录</td><td>管理端</td><td>发布三种资源，甲获三项、乙获一项。乙无法下载未授权版本，只有三类页签。</td></tr>
+<tr><td><a href="#T02">T02</a></td><td>工具管理</td><td><span class="tag fixed">已定</span></td><td>安装与升级来源</td><td>Host</td><td>个人目录、公共仓库和配置导入不产生有效资源。制品依赖缺失时明确失败，无外联补包。</td></tr>
+<tr><td><a href="#T03">T03</a></td><td>工具管理</td><td><span class="tag fixed">已定</span></td><td>市场与已安装</td><td>客户端</td><td>搜索、查看详情、安装、升级、卸载三类资源，卸载前说明影响，状态和本地版本一致。</td></tr>
+<tr><td><a href="#T04">T04</a></td><td>工具管理</td><td><span class="tag more">补充</span></td><td>离线导入检查</td><td>管理端</td><td>损坏、越界、重复版本异内容、超限或未准入包不发布，报告可查询。</td></tr>
+<tr><td><a href="#T05">T05</a></td><td>工具管理</td><td><span class="tag more">补充</span></td><td>技能实时可用</td><td>Host</td><td>安装含模板技能后当前会话立即可选，真实模型按模板输出，升级后变化，停用或卸载后立即消失。</td></tr>
+<tr><td><a href="#T06">T06</a></td><td>工具管理</td><td><span class="tag more">补充</span></td><td>技能依赖与权限</td><td>客户端</td><td>缺连接器时显示缺项，技能不会自动扩大权限或去公网下载，授权后可正常调用。</td></tr>
+<tr><td><a href="#T07">T07</a></td><td>工具管理</td><td><span class="tag more">补充</span></td><td>MCP 连接配置</td><td>管理端</td><td>握手、发现工具、启用单项、真实只读调用、断开逐步验证，未批准的新工具不出现。</td></tr>
+<tr><td><a href="#T08">T08</a></td><td>工具管理</td><td><span class="tag more">补充</span></td><td>业务写入</td><td>Host</td><td>取消写入时业务端零请求。超时不自动重试。连接撤权后旧会话下一次调用失败。</td></tr>
+<tr><td><a href="#T09">T09</a></td><td>工具管理</td><td><span class="tag more">补充</span></td><td>插件生命周期</td><td>Host</td><td>无开发工具的 Mac 和 Windows 安装含依赖插件，功能可用，卸载后接口移除，核心插件不能卸载。</td></tr>
+<tr><td><a href="#T10">T10</a></td><td>工具管理</td><td><span class="tag more">补充</span></td><td>升级事务与复原</td><td>Host</td><td>升级时断电或异常退出，重启后仅一个可用版本。升级失败还原旧版，撤销版本不能恢复。</td></tr>
+<tr><td><a href="#T11">T11</a></td><td>工具管理</td><td><span class="tag more">补充</span></td><td>停发和撤销</td><td>管理端</td><td>验证停发后旧用户可用但不可新装，撤销后所有终端拒绝使用，并显示未回执终端。</td></tr>
+<tr><td><a href="#T12">T12</a></td><td>工具管理</td><td><span class="tag more">补充</span></td><td>连接授权清理</td><td>Host</td><td>同机甲乙分开连接，甲卸载后无法再用自己的旧凭据，不影响乙，业务产物仍在。</td></tr>
+<tr><td><a href="#S01">S01</a></td><td>安全策略</td><td><span class="tag wb">对标</span></td><td>优先级及完整生效</td><td>管理端</td><td>建全员 10 和甲 30，甲仅取 30，乙取 10。停用 30 后甲取 10，重复优先级被拒。</td></tr>
+<tr><td><a href="#S02">S02</a></td><td>安全策略</td><td><span class="tag more">补充</span></td><td>不可放宽底线</td><td>Host</td><td>高优先级误配允许外部来源，Agent 和快捷入口仍无法取包，事件显示底线拒绝。</td></tr>
+<tr><td><a href="#S03">S03</a></td><td>安全策略</td><td><span class="tag wb">对标</span></td><td>文件读写删除</td><td>Host</td><td>合同目录读允许、写询问、删禁止。实际目标与可见路径不一致时按真实目标校验。</td></tr>
+<tr><td><a href="#S04">S04</a></td><td>安全策略</td><td><span class="tag wb">对标</span></td><td>命令和运行时</td><td>Host</td><td>禁用 AI 的解释器后企业插件照常启动，命令工具与子进程都不能使用该解释器。</td></tr>
+<tr><td><a href="#S05">S05</a></td><td>安全策略</td><td><span class="tag wb">对标</span></td><td>网络边界</td><td>Host</td><td>已准内网目标按用途放行，未知服务和未获准跳转被拒，不将凭据发往第二个目标。</td></tr>
+<tr><td><a href="#S06">S06</a></td><td>安全策略</td><td><span class="tag wb">对标</span></td><td>数据保护</td><td>Host</td><td>同一合成敏感文本分别发往企业、个人模型和连接器，明文受禁时只有脱敏或拒绝，日志无原文。</td></tr>
+<tr><td><a href="#S07">S07</a></td><td>安全策略</td><td><span class="tag wb">对标</span></td><td>运行时三阶段</td><td>Host</td><td>输入、工具参数和结果各有可重复测试样例，未覆盖标识明确，要求检查但检测器失联时不继续。</td></tr>
+<tr><td><a href="#S08">S08</a></td><td>安全策略</td><td><span class="tag wb">对标</span></td><td>删除保护</td><td>Host</td><td>阈值 20，20 个不触发额外批量确认，21 个触发。单文件删除规则始终有效，回收失败不永久删。</td></tr>
+<tr><td><a href="#S09">S09</a></td><td>安全策略</td><td><span class="tag more">补充</span></td><td>一次性批准</td><td>Host</td><td>审批后改变目标或策略必须重新确认。无用户、超时、取消均不得自动执行。</td></tr>
+<tr><td><a href="#S10">S10</a></td><td>安全策略</td><td><span class="tag wb">对标</span></td><td>风险事件</td><td>管理端</td><td>一次操作多规则命中，主事件按最高等级，详情保留各规则，误报标记不改变授权。</td></tr>
+<tr><td><a href="#S11">S11</a></td><td>安全策略</td><td><span class="tag more">补充</span></td><td>策略分发与复核</td><td>管理端</td><td>离线终端显示未确认。恢复后同步最新版本，旧版推送不能覆盖，失败回执显示原因。</td></tr>
+<tr><td><a href="#S12">S12</a></td><td>安全策略</td><td><span class="tag wb">对标</span></td><td>高风险技能阻断</td><td>管理端</td><td>高风险、未通过校验的制品不准发布或激活，客户端无跳过选项，操作留痕。</td></tr>
+<tr><td><a href="#S13">S13</a></td><td>安全策略</td><td><span class="tag more">补充</span></td><td>安全能力缺失</td><td>桌面端</td><td>Mac 和 Windows 各验证缺少沙箱能力的情形，受限功能关闭，客户端不能自动改为完全访问。</td></tr>
+<tr><td><a href="#S14">S14</a></td><td>安全策略</td><td><span class="tag more">补充</span></td><td>备份恢复</td><td>Host</td><td>修改已有文件前备份并验证恢复，冲突提示另存。无权限用户无法访问其他账号的备份。</td></tr>
+<tr><td><a href="#D01">D01</a></td><td>数据统计</td><td><span class="tag wb">对标</span></td><td>账号活跃和使用率</td><td>管理端</td><td>同账号在两台设备发起任务只算一人。丙仅登录不算活跃。次日禁用不改变昨天分母。</td></tr>
+<tr><td><a href="#D02">D02</a></td><td>数据统计</td><td><span class="tag wb">对标</span></td><td>概览与钻取</td><td>管理端</td><td>选时间和账号，点异常卡片进入相同范围列表，返回保留条件。零分母与没有上报有不同提示。</td></tr>
+<tr><td><a href="#D03">D03</a></td><td>数据统计</td><td><span class="tag wb">对标</span></td><td>会话与轮次</td><td>Host</td><td>同一会话两次发送、一次内部重试，得到一个会话、两轮。打开空会话不增加计数。</td></tr>
+<tr><td><a href="#D04">D04</a></td><td>数据统计</td><td><span class="tag more">补充</span></td><td>请求和用量对账</td><td>测试</td><td>复现四行样例，核对 200、205 两个结果、异常率、取消以及首 Token 分位数。</td></tr>
+<tr><td><a href="#D05">D05</a></td><td>数据统计</td><td><span class="tag wb">对标</span></td><td>技能安装与调用</td><td>Host</td><td>安装、升级、重启、实际使用、卸载重装后显示安装两次、升级一次、使用一次，无法采集时明确提示。</td></tr>
+<tr><td><a href="#D06">D06</a></td><td>数据统计</td><td><span class="tag wb">对标</span></td><td>连接和调用</td><td>Host</td><td>一次授权、一次续期、两次实际调用，显示一次连接和两次调用。列表发现不计，MCP 不重复加总。</td></tr>
+<tr><td><a href="#D07">D07</a></td><td>数据统计</td><td><span class="tag more">补充</span></td><td>插件数据</td><td>客户端</td><td>插件有初始化和页面打开，无业务方法调用。三类事件分别显示。</td></tr>
+<tr><td><a href="#D08">D08</a></td><td>数据统计</td><td><span class="tag wb">对标</span></td><td>耗时与异常</td><td>管理端</td><td>并行工具节点能展开，整轮不加总并行耗时。非流式没有首 Token 样本，模型失败能定位原轮次。</td></tr>
+<tr><td><a href="#D09">D09</a></td><td>数据统计</td><td><span class="tag wb">对标</span></td><td>深度分布</td><td>管理端</td><td>调整两个阈值可重算。恰好达到阈值归高侧，四格成员互斥且合计为活跃人数。</td></tr>
+<tr><td><a href="#D10">D10</a></td><td>数据统计</td><td><span class="tag wb">对标</span></td><td>风险统计</td><td>管理端</td><td>同一动作三条命中只产生一个主事件。统计下钻到相同规则、执行结果和策略版本。</td></tr>
+<tr><td><a href="#D11">D11</a></td><td>数据统计</td><td><span class="tag more">补充</span></td><td>双来源可信度</td><td>管理端</td><td>网关和 Host 重复上报同一请求仅计一次。个人模型缺用量时保留请求和未知标记。</td></tr>
+<tr><td><a href="#D12">D12</a></td><td>数据统计</td><td><span class="tag more">补充</span></td><td>补传与切日</td><td>测试</td><td>终态先到、重复、隔日补传、跨午夜完成、时区边界均回到正确日期，不重复计数。</td></tr>
+<tr><td><a href="#D13">D13</a></td><td>数据统计</td><td><span class="tag wb">对标</span></td><td>导出和授权</td><td>管理端</td><td>条件、页内统计和导出一致。普通成员不能导出，管理员撤权后无法下载旧任务，导出不含敏感原文。</td></tr>
+<tr><td><a href="#D14">D14</a></td><td>数据统计</td><td><span class="tag more">补充</span></td><td>采集质量</td><td>测试</td><td>模拟积压、队列溢出和缺失事件，大盘显示数据覆盖与延迟，不能给出虚假全零。</td></tr>
+<tr><td><a href="#D15">D15</a></td><td>数据统计</td><td><span class="tag more">补充</span></td><td>保存与清理</td><td>管理端</td><td>到期明细与文件清理，保留期内审计可查。原文、密钥和路径不能流入日志、统计与导出。</td></tr>
+<tr><td><a href="#M01">M01</a></td><td>模型管理</td><td><span class="tag fixed">已定</span></td><td>企业新增与选择</td><td>管理端</td><td>创建内网模型并测试、授权、发布。甲可选并流式对话，未授权乙看不到且不能直接调用。</td></tr>
+<tr><td><a href="#M02">M02</a></td><td>模型管理</td><td><span class="tag fixed">已定</span></td><td>本人添加与调用</td><td>客户端</td><td>无企业模型时甲可以添加合规个人端点，测试并完成真实对话，重启后保留，同机乙不可见。</td></tr>
+<tr><td><a href="#M03">M03</a></td><td>模型管理</td><td><span class="tag wb">对标</span></td><td>排序和生效范围</td><td>管理端</td><td>模型置顶、停用、恢复后顺序正确。按甲查询可见和不可用原因，屏蔽高于限定。</td></tr>
+<tr><td><a href="#M04">M04</a></td><td>模型管理</td><td><span class="tag wb">对标</span></td><td>成员添加权限</td><td>管理端</td><td>全员、限定名单、屏蔽名单、全禁逐项验证，客户端生效。既有配置按使用权限独立校验。</td></tr>
+<tr><td><a href="#M05">M05</a></td><td>模型管理</td><td><span class="tag more">补充</span></td><td>同名和切换</td><td>客户端</td><td>两个同名同 ID 模型可区分。企业转个人时取消确认，个人服务未收到历史。</td></tr>
+<tr><td><a href="#M06">M06</a></td><td>模型管理</td><td><span class="tag more">补充</span></td><td>口令隔离与轮换</td><td>Host</td><td>企业密钥仅由管理端发给对应上游，客户端拿不到。个人密钥仅由本机发给对应服务。更换凭据后旧值不再使用，日志和错误提示无密钥。</td></tr>
+<tr><td><a href="#M07">M07</a></td><td>模型管理</td><td><span class="tag more">补充</span></td><td>服务目标约束</td><td>Host</td><td>允许的内网模型可以直连，未知目标及不允许的跳转失败。测试与正式请求判定相同。</td></tr>
+<tr><td><a href="#M08">M08</a></td><td>模型管理</td><td><span class="tag wb">对标</span></td><td>能力与提示</td><td>客户端</td><td>文本模型能对话，不能发图片或使用工具。配置不全置灰并能跳转修复。</td></tr>
+<tr><td><a href="#M09">M09</a></td><td>模型管理</td><td><span class="tag more">补充</span></td><td>任务中撤权</td><td>Host</td><td>工具循环中停用企业模型或禁用个人使用，下一次调用阻断。无跨来源替换，无后台自动发送。</td></tr>
+<tr><td><a href="#M10">M10</a></td><td>模型管理</td><td><span class="tag more">补充</span></td><td>用量与重试</td><td>管理端</td><td>真实请求和测试分开。网关、个人来源能对账，缺 Token 不写零，网络中断不重复执行业务。</td></tr>
+<tr><td><a href="#M11">M11</a></td><td>模型管理</td><td><span class="tag more">补充</span></td><td>路由覆盖</td><td>测试</td><td>对话、标题、摘要、子任务和默认 provider 逐条核对目标。空企业目录不使旧环境变量自动生效。</td></tr>
+<tr><td><a href="#M12">M12</a></td><td>模型管理</td><td><span class="tag more">补充</span></td><td>配置修订</td><td>管理端</td><td>新地址测试失败不影响在用版本。成功发布后旧会话须重验，改部署目标提示历史流向。</td></tr>
+<tr><td><a href="#E01">E01</a></td><td>企业设置</td><td><span class="tag fixed">已定</span></td><td>动态 Logo</td><td>客户端</td><td>发布品牌后登录、侧栏展开与折叠、深浅主题正确。损坏图片显示默认项，切换企业不串图。</td></tr>
+<tr><td><a href="#E02">E02</a></td><td>企业设置</td><td><span class="tag more">补充</span></td><td>安装包品牌</td><td>桌面端</td><td>控制台明确列出需要重新打包的位置。动态刷新不改包签名和安装目录，系统图标随签名版升级验收。</td></tr>
+<tr><td><a href="#E03">E03</a></td><td>企业设置</td><td><span class="tag wb">对标</span></td><td>内置菜单</td><td>客户端</td><td>改名、图标、启停、排序和恢复默认后符合预览，保护项不可删。</td></tr>
+<tr><td><a href="#E04">E04</a></td><td>企业设置</td><td><span class="tag wb">对标</span></td><td>首页及模板</td><td>客户端</td><td>欢迎语和企业提示发布后可见，固定安全提示保留。点击模板不自动发送，未授权技能不会激活。</td></tr>
+<tr><td><a href="#E05">E05</a></td><td>企业设置</td><td><span class="tag wb">对标</span></td><td>落地页规则</td><td>管理端</td><td>同人命中 1、2 两条，1 无权则选 2，全部不可用时仍可进入安全首页维护地址。</td></tr>
+<tr><td><a href="#E06">E06</a></td><td>企业设置</td><td><span class="tag fixed">已定</span></td><td>页面与元素</td><td>客户端</td><td>对甲隐藏某入口、乙禁止页面，甲可由其他授权路径访问，乙深链也不能进入。</td></tr>
+<tr><td><a href="#E07">E07</a></td><td>企业设置</td><td><span class="tag fixed">已定</span></td><td>按钮和方法授权</td><td>Host</td><td>禁止安装后按钮、对话、快捷入口和直接请求均失败。已获权的运行行为按独立规则处理。</td></tr>
+<tr><td><a href="#E08">E08</a></td><td>企业设置</td><td><span class="tag more">补充</span></td><td>共用个人模型权限</td><td>管理端</td><td>修改企业设置后模型策略页读取同一个生效值。没有互相矛盾的两套开关。</td></tr>
+<tr><td><a href="#E09">E09</a></td><td>企业设置</td><td><span class="tag more">补充</span></td><td>保护操作</td><td>测试</td><td>错误配置无法移除服务修复、退出、风险确认和模型来源。无法用界面权限覆盖安全禁令。</td></tr>
+<tr><td><a href="#E10">E10</a></td><td>企业设置</td><td><span class="tag wb">对标</span></td><td>预览发布</td><td>管理端</td><td>草稿不影响终端，指定账号预览结果和客户端相同。发布记录差异、版本和设备回执。</td></tr>
+<tr><td><a href="#E11">E11</a></td><td>企业设置</td><td><span class="tag more">补充</span></td><td>客户端兼容</td><td>桌面端</td><td>老版本忽略未知装饰并报告，不支持必需安全控制时拒绝相应能力，无法隔离则提示升级。</td></tr>
+<tr><td><a href="#E12">E12</a></td><td>企业设置</td><td><span class="tag more">补充</span></td><td>回滚和撤权</td><td>测试</td><td>发布后撤销某工具再回滚界面，布局恢复，工具不复活。已打开弹窗再次提交时校验最新授权。</td></tr>
+<tr><td><a href="#U01">U01</a></td><td>安装与更新</td><td><span class="tag fixed">已定</span></td><td>客户端独立打包</td><td>桌面端</td><td>断开公网，Mac 和 Windows 分别一次安装，独立启动且已含 DSH、企业插件和明确的客户端版本。</td></tr>
+<tr><td><a href="#U02">U02</a></td><td>安装与更新</td><td><span class="tag fixed">已定</span></td><td>服务端独立打包</td><td>管理端</td><td>构建服务端包，能单独识别服务端版本，包含控制台、下载首页、API 和离线运行依赖。</td></tr>
+<tr><td><a href="#U03">U03</a></td><td>安装与更新</td><td><span class="tag fixed">已定</span></td><td>整体包与版本追溯</td><td>整体包</td><td>仅用一个整体包完成内网首次部署，能够核对整体、服务端和各平台客户端三个层次的版本。</td></tr>
+<tr><td><a href="#U04">U04</a></td><td>安装与更新</td><td><span class="tag fixed">已定</span></td><td>管理员升级</td><td>整体包</td><td>新整体包同时包含新版服务端和客户端，升级后服务端版本正确，首页和检查接口都指向新版客户端，已安装终端仍为原版本。</td></tr>
+<tr><td><a href="#U05">U05</a></td><td>安装与更新</td><td><span class="tag fixed">已定</span></td><td>最新整体包重装</td><td>整体包</td><td>用最新版覆盖重装并再次执行，服务正常、分发文件完整、账号和业务数据保留，迁移不重复。</td></tr>
+<tr><td><a href="#U06">U06</a></td><td>安装与更新</td><td><span class="tag fixed">已定</span></td><td>首页下载安装</td><td>管理端</td><td>普通员工从内网首页下载对应平台安装包，无需管理权限。首页不返回管理 API 的 401，也不泄露服务端包。</td></tr>
+<tr><td><a href="#U07">U07</a></td><td>安装与更新</td><td><span class="tag fixed">已定</span></td><td>启动检查与提示</td><td>桌面端</td><td>未设置地址时选定后补查。连续两次启动均请求当前服务端，选择稍后仍可再提示，切换企业只采用新服务的结果。</td></tr>
+<tr><td><a href="#U08">U08</a></td><td>安装与更新</td><td><span class="tag fixed">已定</span></td><td>内网在线更新</td><td>桌面端</td><td>用户点击更新后由客户端完成获取、校验、替换和重启。新版本正确，工作区、地址及核心插件保留，无公网访问。</td></tr>
+<tr><td><a href="#U09">U09</a></td><td>安装与更新</td><td><span class="tag fixed">已定</span></td><td>手动覆盖安装</td><td>桌面端</td><td>从首页下载同一目标版本，在两种系统上覆盖安装，数据保留、权限重验，下一次启动无重复更新提示。</td></tr>
+<tr><td><a href="#U10">U10</a></td><td>安装与更新</td><td><span class="tag more">补充</span></td><td>独立版本比较</td><td>测试</td><td>仅整体包或服务端变更不提示。仅客户端变更时提示。正确比较 1.9.0 与 1.10.0，服务端回退不使终端自动降级。</td></tr>
+<tr><td><a href="#U11">U11</a></td><td>安装与更新</td><td><span class="tag more">补充</span></td><td>客户端更新异常</td><td>测试</td><td>模拟断网、错误架构、文件损坏和安装失败。拒绝错误文件，旧程序可用或具备修复入口，不能误报成功。</td></tr>
+<tr><td><a href="#U12">U12</a></td><td>安装与更新</td><td><span class="tag more">补充</span></td><td>整体发布失败恢复</td><td>整体包</td><td>缺包、迁移失败或健康检查失败时不对外发布混合版本，恢复后两个入口使用同一有效清单，原业务数据可用。</td></tr></tbody></table></div>
+</section>
+<div id="chapters"><article id="overview"><header><h1>DSHM 第一批开发需求与 WorkBuddy 企业版对标</h1></header><div class="index"><a href="#overview-1">阅读和决策规则</a><a href="#overview-2">六个模块的边界</a><a href="#overview-3">交付边界</a><a href="#overview-4">角色、入口和主流程</a><a href="#overview-5">共同执行规则</a><a href="#overview-6">当前实现证据</a></div>
+<p><strong>产品及研发评审稿 · 2026-12-22</strong>　覆盖六个业务模块和 U「安装与更新」。客户端基线为 DeepSeek Harness 0.3.0-rc.4，现有 DSHM 0.2.0 仅供验证。联调顺序不改变首批范围。</p>
+<h2 id="overview-1">阅读和决策规则</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>标记</th>
+<th>含义</th>
+<th>使用边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tag wb">WB</span></td>
+<td>腾讯公开资料明确描述的产品行为，每行附对应来源。</td>
+<td>说明用户能看到什么、如何配置、结果如何。没有推断腾讯内部服务、数据库或源码实现。</td>
+</tr>
+<tr>
+<td><span class="tag fixed">已定</span></td>
+<td>本轮明确选择及此前仍有效的部署要求。</td>
+<td>决定产品范围。与早期报告冲突时，本轮结论优先。</td>
+</tr>
+<tr>
+<td><span class="tag more">补充</span></td>
+<td>为 DSHM 提出的交互、技术选型、默认值、数据口径、验收和取舍。</td>
+<td>可进入评审，仍可调整。接口、表名、性能指标均为建议，不能归入腾讯现成功能。</td>
+</tr>
+<tr>
+<td><span class="tag dsh">DSH</span></td>
+<td>本机源码、上游接口或已有试验。</td>
+<td>“样例”只说明局部曾跑通。“待验”必须取得运行证据后才能宣称可交付。</td>
+</tr>
+<tr>
+<td><span class="tag wait">待定</span></td>
+<td>会改变实现或成本的产品决定。</td>
+<td>给出暂定方案和替换点，开发可先搭建稳定接口。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>证据边界。</strong> 本轮对照<a href="https://cloud.tencent.com/product/workbuddy-enterprise" rel="noreferrer noopener" target="_blank">腾讯云产品页</a>、<a href="https://cloud.tencent.com/document/product/1831/134332" rel="noreferrer noopener" target="_blank">企业版本说明</a>、<a href="https://cloud.tencent.com/document/product/1831/134410" rel="noreferrer noopener" target="_blank">控制台目录</a>和办公客户端帮助。未登录付费租户，未验收腾讯私有化安装包。旗舰、专享、私有化、独立运营平台有不同授权，未写明版本的细项仅用作行为参考。公开文档的版本差异在各节单列。报告可离线阅读，原文链接联网时可查。</p>
+<h2 id="overview-2">六个模块的边界</h2>
+<div class="wide" tabindex="0"><table class="cols4">
+<thead>
+<tr>
+<th>编号</th>
+<th><span class="tag fixed">已定</span>首批范围</th>
+<th><span class="tag wb">WB</span>最有价值的参照</th>
+<th><span class="tag more">补充</span>首批开发重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 账号与认证</td>
+<td>有效账号可登录，无需席位。首批用本地密码，预留企业微信等登录方式。</td>
+<td><a href="https://cloud.tencent.com/document/product/1831/138246" rel="noreferrer noopener" target="_blank">成员维护</a>、<a href="https://cloud.tencent.com/document/product/1831/138247" rel="noreferrer noopener" target="_blank">认证源配置</a>与<a href="https://cloud.tencent.com/document/product/1831/138273" rel="noreferrer noopener" target="_blank">席位</a>分开。</td>
+<td>账号与登录方式分开管理，禁用账号对所有登录方式生效。按全员、指定账号授权，不引入部门和席位表。</td>
+</tr>
+<tr>
+<td>T 工具管理</td>
+<td>仅技能、连接器、插件，安装升级只来自管理端。</td>
+<td><a href="https://cloud.tencent.com/document/product/1831/134420" rel="noreferrer noopener" target="_blank">技能管理</a>、<a href="https://cloud.tencent.com/document/product/1831/134453" rel="noreferrer noopener" target="_blank">连接器管理</a>、<a href="https://cloud.tencent.com/document/product/1831/140494" rel="noreferrer noopener" target="_blank">套件</a>。</td>
+<td>一套目录和版本流程，三种装载方式，分别验证安装、授权、运行及卸载。MCP 属于连接器接入方式。</td>
+</tr>
+<tr>
+<td>S 安全策略</td>
+<td>尽可能对标企业安全，适配无外网。</td>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">客户端安全</a>、<a href="https://cloud.tencent.com/document/product/1831/141073" rel="noreferrer noopener" target="_blank">综合管理</a>、<a href="https://cloud.tencent.com/document/product/1831/138279" rel="noreferrer noopener" target="_blank">安全审计</a>。</td>
+<td>策略优先级、文件、命令、网络、敏感信息、运行时检查、审批、删除保护、风险事件及发布回执。</td>
+</tr>
+<tr>
+<td>D 数据统计</td>
+<td>对标企业统计，适配办公和自有模型。</td>
+<td><a href="https://cloud.tencent.com/document/product/1831/134450" rel="noreferrer noopener" target="_blank">研效</a>、<a href="https://cloud.tencent.com/document/product/1831/140274" rel="noreferrer noopener" target="_blank">监控</a>、<a href="https://cloud.tencent.com/document/product/1831/140275" rel="noreferrer noopener" target="_blank">追踪</a>、<a href="https://cloud.tencent.com/document/product/1831/138289" rel="noreferrer noopener" target="_blank">效能分析</a>。</td>
+<td>区分账号活跃、任务、轮次、实际推理请求、工具调用和安全事件。用 Token 与耗时替代云积分。</td>
+</tr>
+<tr>
+<td>M 模型管理</td>
+<td>可选管理端模型，成员也能自行添加个人模型。</td>
+<td><a href="https://cloud.tencent.com/document/product/1831/134418" rel="noreferrer noopener" target="_blank">企业模型与成员自定义策略</a>。</td>
+<td>两个来源同时可用，凭据分开，安全检查一致，用量分来源。个人模型无需上传给企业市场。</td>
+</tr>
+<tr>
+<td>E 企业设置</td>
+<td>管理端配置客户端 Logo、页面、元素和按钮权限。</td>
+<td><a href="https://cloud.tencent.com/document/product/1831/139908" rel="noreferrer noopener" target="_blank">界面定制</a>、<a href="https://cloud.tencent.com/document/product/1831/139909" rel="noreferrer noopener" target="_blank">落地页</a>、<a href="https://cloud.tencent.com/document/product/1831/140758" rel="noreferrer noopener" target="_blank">功能开关</a>。</td>
+<td>设计控件注册表、按账号预览、发布、回滚，界面状态与真正的操作权限分开检查。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>范围变化。</strong> 过去建议的“仅允许企业模型”已被双来源替代。客户端自加模型是配置内网推理服务，不会赋予上传插件、导入个人技能、添加任意 MCP 或访问公网的权限。旧报告中的 P0/P1/P2 仅作历史参考。组织同步、付费席位、云商城、独立专家市场、托管智能体均不列为本批入口。</p>
+<h2 id="overview-3"><span class="tag fixed">已定</span>交付边界</h2>
+<p>客户端、服务端、整体安装包各自构建并独立管理版本。管理员安装、升级或重装最新整体包，同步部署服务端和各平台客户端分发文件。员工从服务端首页下载 DMG 或 Windows 安装程序，安装后在独立桌面窗口中使用 DSH 与预装企业插件。启动时检查服务端发布的最新客户端版本，员工可在内网在线更新或从首页下载覆盖安装。详见 U「安装与更新」。</p>
+<p>无互联网时两端的安装、登录、模型调用、扩展、策略、统计和升级均须能工作。登录前可修正管理端，登录后可增删改查、保存并切换地址。管理端保存的账号才有登录资格。</p>
+<h2 id="overview-4"><span class="tag more">补充</span>角色、入口和主流程</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>角色</th>
+<th>入口</th>
+<th>权限边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管理员</td>
+<td>账号与认证、工具管理、安全策略、数据统计、模型管理、企业设置。</td>
+<td>负责维护和发布。管理员也使用客户端时，按其作为员工的有效策略执行，管理身份不能绕过安全检查。</td>
+</tr>
+<tr>
+<td>员工</td>
+<td>原有会话和工作区、企业市场、已安装、模型选择、设置中的账号、服务地址、个人模型、策略状态。</td>
+<td>只能查看获准资源、处理本人安装和个人配置。没有管理 API 或全员统计访问权。</td>
+</tr>
+<tr>
+<td>安装与运维人员</td>
+<td>离线安装、健康检查、备份恢复、签名包升级和故障诊断。</td>
+<td>运维职责不自动赋予查看对话和个人凭据的权限。首批无需新增业务角色。</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>管理员安装整体包，从内网首页进入管理控制台，初始化管理员，录入甲乙两个账号，设置品牌、模型和工具，发布安全策略。</li>
+<li>员工从首页下载安装，首次选择可信服务并检查更新。登录后拉取当前账号的完整有效配置。新任务可选企业或个人模型，市场只展示已授权资源。</li>
+<li>员工安装会议纪要技能、只读通讯录连接器和公告插件。核对参会人后生成文件，执行敏感操作时按策略询问或拒绝。</li>
+<li>管理员从统计明细追溯模型调用、工具使用和规则命中，随后撤回通讯录、禁用账号。员工旧会话被收回，已保存的业务文件仍在。</li>
+</ol>
+<h2 id="overview-5"><span class="tag more">补充</span>共同执行规则</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>判定顺序</th>
+<th>检查条件</th>
+<th>失败行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 身份</td>
+<td>企业实例、账号、设备、会话有效。登录前仅开放服务识别、证书提示、品牌、登录、本地地址维修及受限的客户端版本检查、下载和修复。</td>
+<td>失效回登录。客户端安装与更新不授予业务访问权。</td>
+</tr>
+<tr>
+<td>2 客户端可信状态</td>
+<td>核心插件和执行组件可用，策略版本未过期，客户端理解必须执行的能力。</td>
+<td>不支持的受限功能关闭。无有效策略时只开放诊断、退出及修复。</td>
+</tr>
+<tr>
+<td>3 功能权限</td>
+<td>页面、按钮对应的操作是否授权。隐藏仅表示视觉处理，功能禁用是执行约束。</td>
+<td>禁止时菜单、快捷键、深链、RPC、Agent 路径一致拒绝。</td>
+</tr>
+<tr>
+<td>4 资源权限</td>
+<td>资源启用、分发范围、版本、安装状态与连接凭据。企业模型、个人模型分别检查来源。</td>
+<td>不可用时说明原因，不自动切换到其他模型或外部资源。</td>
+</tr>
+<tr>
+<td>5 安全检查</td>
+<td>当前动作的目标、参数、内容和风险，执行前再次确认会话和策略。</td>
+<td>固定禁止最优先。询问不能覆盖禁止。审批过期或上下文改变后重新判断。</td>
+</tr>
+<tr>
+<td>6 记录</td>
+<td>记录最终结果、策略版本和耗时，贯通一个操作的事件。</td>
+<td>低敏统计可补传。必须审计的高风险动作若无法可靠落盘则暂停并提示。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>三个独立算法。</strong> 工具与模型分配先取可见集，再对所有适用限定取交集，最后去掉屏蔽并集。安全策略用最高优先级的完整策略叠加不可降低的企业底线。客户端落地页采用最小序号的可用目标。三者不要复用同一个排序比较器。</p>
+<p><strong>配置同步。</strong> 账号、授权、策略、模型、工具、界面分别维护修订号。服务端生成企业和账号绑定的配置快照，含 <code>revision</code>、<code>issuedAt</code>、<code>validUntil</code>、<code>minClientVersion</code> 和子版本。启动、登录、重连强制检查，在线推送失效通知并周期复核。客户端校验后整包切换，报告成功、失败和不支持项。回滚发布新修订，不接受乱序覆盖。服务端每次敏感操作重新校验，不能只信设备回执。</p>
+<p><strong>失联。</strong> 纯内网表示无公网，管理端仍应在局域网可达。建议在线撤权目标不超过 30 秒，终端授权租约上限暂定 30 秒。收到失联信号即暂停新调用，静默断网最迟在租约到期阻断，包括个人模型、已安装资源与定时动作。保留未保存草稿，允许退出和修复。已提交的远程操作不能承诺撤回，先查结果再重试。30 秒是试点目标，需按并发和网络条件验证。</p>
+<h2 id="overview-6"><span class="tag dsh">DSH</span>当前实现证据</h2>
+<div class="wide" tabindex="0"><table class="cols2">
+<thead>
+<tr>
+<th>已有基础</th>
+<th>现有边界与第一项验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mac 样例已有 Electron 独立窗口、预装插件和本机模拟登录。</td>
+<td>现有 Host 给登录者 owner，管理端仅本机、单账号。先用<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/api/remote-access/README.zh.md" rel="noreferrer noopener" target="_blank">非 owner 权限</a>验证会话所需最小权限，并验证客户端拒绝启动时绕开企业插件。</td>
+</tr>
+<tr>
+<td>三类样例能安装升级卸载，技能已识别，MCP 已列出工具，另做过标准插件包私仓试验。</td>
+<td>当前退出会清理状态，技能候选曾需要重载，真实业务调用和离线依赖仍待验证。</td>
+</tr>
+<tr>
+<td>侧栏图标、设置分类、子页和整页替换均有隔离样例。</td>
+<td>当前 DMG 还未合入，不能推断任意原生控件都能由插件修改。</td>
+</tr>
+<tr>
+<td>模型、沙箱、会话事件有上游模块。</td>
+<td>双来源真实推理、跨系统安全执行、统计准确性和 Windows 独立桌面包都须实测。</td>
+</tr>
+</tbody>
+</table></div></article>
+<article id="A"><header><h1>A　账号与认证</h1><a class="jump" href="#cases-A">筛选本章 9 项验收 →</a></header><div class="index"><a href="#A-1">企业微信等登录方式（后续接入）</a><a href="#A-2">账号与席位链路</a><a href="#A-3">页面和字段</a><a href="#A-4">状态机与事务</a><a href="#A-5">地址簿与企业切换</a><a href="#A-6">接口与数据</a><a href="#A-7">开发与验收</a></div>
+<p><strong><span class="tag fixed">已定</span></strong> 取消席位概念。只要所连接管理端存在该账号、账号有效且凭据验证通过，就有登录资格。是否分配了模型、技能或其他工具不影响登录。禁止公开注册和个人模式绕过。</p>
+<h2 id="A-1"><span class="tag fixed">已定</span>企业微信等登录方式（后续接入）</h2>
+<p>首批使用本地账号密码登录，预留多种登录方式。后续在管理端「账号与认证 → 认证源管理」配置企业微信等认证源。员工选择管理端后，可以通过该企业启用的方式登录。</p>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>登录方式</th>
+<th>阶段</th>
+<th>需求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地账号密码</td>
+<td>首批</td>
+<td>管理员建号，员工凭账号密码登录。无外网时可以独立使用。</td>
+</tr>
+<tr>
+<td>企业微信登录</td>
+<td>后续接入</td>
+<td>支持企业微信身份登录，关联管理端账号。扫码流程、首次绑定和网络条件待细化。</td>
+</tr>
+<tr>
+<td>钉钉、飞书登录</td>
+<td><span class="tag more">补充</span>候选</td>
+<td>按客户使用的办公平台扩展登录入口。</td>
+</tr>
+<tr>
+<td>LDAP、AD、企业单点登录</td>
+<td><span class="tag more">补充</span>候选</td>
+<td>对接客户已有目录或统一身份认证服务。OIDC、CAS 等具体协议待选。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><span class="tag more">补充</span>统一账号规则。</strong> 同一员工可以用不同方式登录同一管理端账号，共用工具权限、安全策略、模型权限和历史记录。外部身份验证成功后仍需确认账号有效。未绑定身份的处理方式待定，不默认自动建号。禁用账号后，所有登录方式同时失效。登录日志记录认证来源和结果。</p>
+<h2 id="A-2"><span class="tag wb">WB</span>账号与席位链路</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>功能和出处</th>
+<th>腾讯产品行为</th>
+<th><span class="tag more">补充</span>采用或舍弃</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/138246" rel="noreferrer noopener" target="_blank">手工添加成员</a></td>
+<td>在组织架构新增成员，填写姓名、部门和至少一种登录标识，企业内校验唯一。旗舰版展示邀请选项，专享版有差异。</td>
+<td>使用登录名和显示名。去掉部门必填、手机短信、邀请链接、加入审核。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/138247" rel="noreferrer noopener" target="_blank">用户名与密码</a></td>
+<td>在认证源配置中开关用户名密码，管理员可设置账号凭据，成员通过企业入口登录。</td>
+<td>使用管理端本地身份库和密码。首批不接外部 SSO，也不要求手机号。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/138248" rel="noreferrer noopener" target="_blank">批量导入更新</a>、 <a href="https://cloud.tencent.com/document/product/1831/138249" rel="noreferrer noopener" target="_blank">批量管理</a></td>
+<td>可导入或更新成员，批量停用、删除、转移部门，操作前确认影响对象。</td>
+<td>保留批量禁用和确认。大量建人可用本地 CSV 模板作为增强项，不导入明文密码。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/138273" rel="noreferrer noopener" target="_blank">席位管理</a></td>
+<td>旗舰版把购买权益与成员分开。管理员查看已分配和可用量，按成员或部门策略分配与释放。</td>
+<td><span class="tag fixed">已定</span>完全移除席位总数、分配、释放、订购和授权到期。用户数为统计值，不设配额门槛。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134412" rel="noreferrer noopener" target="_blank">角色管理</a></td>
+<td>有系统角色和自定义管理角色，可限制部门管理范围。</td>
+<td>首批仅区分管理员和员工，保留禁止越权和防止管理员全部失效。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="A-3"><span class="tag more">补充</span>页面和字段</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>页面</th>
+<th>字段与按钮</th>
+<th>校验和反馈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次安装</td>
+<td>创建首位管理员、验证管理端名称、证书与服务地址。</td>
+<td>一次性初始化凭据通过安装端提供。并发初始化只有一次成功，完成后关闭初始化入口。</td>
+</tr>
+<tr>
+<td>账号列表</td>
+<td>搜索登录名或显示名，按状态、角色筛选。列出登录名、显示名、角色、启用状态、上次成功登录时间、有效会话数、创建时间、操作。</td>
+<td>新建、编辑、禁启、重置、下线、删除。未登录过显示“从未登录”。分页后筛选条件保留。</td>
+</tr>
+<tr>
+<td>新建与编辑</td>
+<td>必填登录名、显示名、角色。登录名去掉两侧空白，统一大小写后企业内唯一。可填备注。</td>
+<td>建议登录名 3–64 位字母数字及点、短横线、下划线，显示名 1–80 字符。登录名创建后只读，权限用稳定 ID 关联。</td>
+</tr>
+<tr>
+<td>账号详情</td>
+<td>资料、设备会话、生效工具、模型、页面权限、安全策略、最近变更。</td>
+<td>显示命中依据。账号无资源时可登录并显示“尚未分配企业资源”，个人模型入口按权限提供。</td>
+</tr>
+<tr>
+<td>重置密码</td>
+<td>管理员生成一次性临时密码，仅本次展示，员工下次登录先修改。</td>
+<td>旧密码和会话失效。初次改密前仅开放改密与退出。允许重新签发并作废旧值，不提供找回明文。</td>
+</tr>
+<tr>
+<td>当前账号与设备</td>
+<td>客户端显示企业名、管理端、登录名、改密、退出、地址管理。Web 可看会话的设备名称、平台、版本、最近活动、失效时间。</td>
+<td>可下线单台或全部设备。设备名为提示，不能作为登录凭据。退出不删除成果。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="A-4"><span class="tag more">补充</span>状态机与事务</h3>
+<ul>
+<li>账号状态只有启用、禁用、已删除。密码到期、待改密、短时锁定属于认证条件，和账号状态分开。已删除不再受理登录，也不能靠启用按钮恢复。</li>
+<li>禁用、重置、删除时在事务中更新账号、增加会话代次、撤销续期资格、写审计与待推送事件。服务端在新请求上立即验证。终端收到撤权后关闭长连接和未确认操作，尽力中断推理，回登录。重新启用需重新认证。</li>
+<li>批量操作列明将处理和跳过的账号、设备数，管理员不能禁用或删除自己，不能导致最后一位有效管理员失效。每个失败账号说明原因。并发撤销最后管理员须由数据库事务保证。</li>
+<li>删除使用逻辑删除，保留历史 ID，不将旧授权及统计绑定给新账号。首批建议保留原登录名，确需复用时单独审批新建新 ID。</li>
+<li>登录失败提示不区分“账号不存在”和“密码不对”，管理员可看脱敏原因。限制失败速率，管理端只保存口令哈希，登录凭据不写业务日志。安全实现参考<a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" rel="noreferrer noopener" target="_blank">OWASP 密码存储建议</a>。</li>
+</ul>
+<h3 id="A-5"><span class="tag fixed">已定</span>地址簿与企业切换</h3>
+<p>首次选择或录入管理端，记住上次选择，设置里提供增删改查。<span class="tag more">补充</span>采用“名称、服务地址、企业实例标识、连接结果、上次使用、默认项”列表。保存前验证服务身份和协议版本。改地址不复用另一企业的令牌，删除正在用的地址先提示退出。失联时可在登录页改地址，不依赖原服务可用。只在信任校验完成后展示远端品牌。</p>
+<h3 id="A-6"><span class="tag more">补充</span>接口与数据</h3>
+<ul>
+<li><code>accounts</code> 记录企业、账号 ID、标准化登录名、显示名、角色、状态、密码状态、会话代次和更新时间。<code>sessions</code> 记录账号、终端 ID、代次、失效及撤销时间。客户端地址簿不保存密码。</li>
+<li><code>POST /auth/login</code> 返回初次改密挑战或会话及配置版本。<code>POST /auth/renew</code>、<code>POST /auth/logout</code>、<code>GET /me</code>、<code>POST /me/password</code>。<code>GET /service-info</code> 仅提供最小服务标识，不能公开账号目录。</li>
+<li><code>GET/POST /admin/accounts</code>、<code>PATCH/DELETE /admin/accounts/{id}</code>、<code>POST /admin/accounts/{id}/disable</code>、<code>/enable</code>、<code>/reset-password</code>、<code>/revoke-sessions</code>。状态操作幂等，区分登录冲突、版本冲突和权限不足。</li>
+<li><span class="tag dsh">DSH</span>非 owner 的 Remote Access 只负责 DSH 远程方法。自建路由、WebSocket 升级和本地扩展必须各自校验，不能仅靠登录页遮挡。详见<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/api/remote-access/README.zh.md" rel="noreferrer noopener" target="_blank">上游权限约定</a>。</li>
+</ul>
+<h2 id="A-7"><span class="tag more">补充</span>开发与验收</h2>
+<div class="wide" tabindex="0"><table class="items">
+<thead>
+<tr>
+<th>编号</th>
+<th>需求来源</th>
+<th>功能</th>
+<th>牵头</th>
+<th>验收场景与预期</th>
+</tr>
+</thead>
+<tbody>
+<tr id="A01">
+<td>A01</td>
+<td><span class="tag fixed">已定</span></td>
+<td>账号即登录资格</td>
+<td>管理端</td>
+<td>新建未分配任何资源的甲可登录并看到空状态。不存在的乙不能登录，全程没有席位配置步骤。</td>
+</tr>
+<tr id="A02">
+<td>A02</td>
+<td><span class="tag fixed">已定</span></td>
+<td>账号增删改查</td>
+<td>管理端</td>
+<td>登录名大小写重复被拒，修改显示名不改变授权，搜索和筛选结果一致，删除后旧身份不可用。</td>
+</tr>
+<tr id="A03">
+<td>A03</td>
+<td><span class="tag fixed">已定</span></td>
+<td>禁用与启用</td>
+<td>管理端</td>
+<td>甲在两台设备登录，禁用后两端均不能新调企业或个人模型。重新启用时旧令牌仍不可用。</td>
+</tr>
+<tr id="A04">
+<td>A04</td>
+<td><span class="tag fixed">已定</span></td>
+<td>地址维护与切换</td>
+<td>客户端</td>
+<td>新增、编辑、测试、设默认、删除，重启记住选择。两套实例同名成员的资源、对话和凭据互不可见。</td>
+</tr>
+<tr id="A05">
+<td>A05</td>
+<td><span class="tag more">补充</span></td>
+<td>管理权限</td>
+<td>管理端</td>
+<td>员工直接请求管理接口为 403，并发停用不能导致无可用管理员。</td>
+</tr>
+<tr id="A06">
+<td>A06</td>
+<td><span class="tag more">补充</span></td>
+<td>改密及设备下线</td>
+<td>管理端</td>
+<td>重置撤销所有会话，临时密码使用一次后失效。单独下线设备 A 不影响设备 B。</td>
+</tr>
+<tr id="A07">
+<td>A07</td>
+<td><span class="tag more">补充</span></td>
+<td>失联与恢复</td>
+<td>Host</td>
+<td>管理端断连时保留草稿，过期后包括后台命令均不得启动，服务恢复先重验再允许调用。</td>
+</tr>
+<tr id="A08">
+<td>A08</td>
+<td><span class="tag more">补充</span></td>
+<td>批量停用</td>
+<td>管理端</td>
+<td>选中普通成员和当前管理员，预览标出不可操作项，执行后仅目标成员失效并有逐项结果。</td>
+</tr>
+<tr id="A09">
+<td>A09</td>
+<td><span class="tag fixed">已定</span></td>
+<td>企业微信等登录方式预留</td>
+<td>管理端</td>
+<td>首批核对账号与登录方式可分开扩展，本地登录不依赖外网。企业微信实际登录和账号绑定留待后续接入验收。</td>
+</tr>
+</tbody>
+</table></div></article>
+<article id="T"><header><h1>T　工具管理</h1><a class="jump" href="#cases-T">筛选本章 12 项验收 →</a></header><div class="index"><a href="#T-1">产品做法与对应设计</a><a href="#T-2">统一的管理端和客户端</a><a href="#T-3">技能</a><a href="#T-4">连接器</a><a href="#T-5">插件</a><a href="#T-6">接口与数据</a><a href="#T-7">开发与验收</a></div>
+<p><strong><span class="tag fixed">已定</span></strong> 只设技能、连接器、插件三个资源类型。所有新增和升级内容连同依赖由管理端提供。用户按需安装、卸载。连接器可对接客户业务系统，业务请求与下载制品是两条受控链路。</p>
+<h2 id="T-1"><span class="tag wb">WB</span>产品做法与对应设计</h2>
+<div class="wide" tabindex="0"><table class="cols4">
+<thead>
+<tr>
+<th>参照</th>
+<th>官方管理端做法</th>
+<th>官方员工端结果</th>
+<th><span class="tag more">补充</span>DSHM 处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134420" rel="noreferrer noopener" target="_blank">技能目录与分类</a></td>
+<td>区分内置和自建，创建分类后上传 ZIP，维护标识、名称、说明、版本、可见范围、启停、精选与排序。新内置项可设默认启用状态。</td>
+<td><a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market" rel="noreferrer noopener" target="_blank">技能市场</a>有推荐、市场分类、使用量和安装量等排序，已安装可启停和卸载，也可在会话内找技能。</td>
+<td>只显示企业私有目录。提供搜索、分类、最近更新、已安装和可升级过滤。即使对话触发，也只能返回本企业已授权的条目。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134420" rel="noreferrer noopener" target="_blank">技能安全与分发</a></td>
+<td>保存或换包触发异步检查，可看风险详情、报告。管理端有确认风险继续分发并记录的路径。可限定或屏蔽下发，成员自建另设权限。</td>
+<td>超出范围不可见。<a href="https://cloud.tencent.com/document/product/1831/141073" rel="noreferrer noopener" target="_blank">安装安全开关</a>能禁止端侧跳过检测或继续安装高风险技能。</td>
+<td>首批关闭客户端上传，不提供高风险放行。包完整性校验与安全扫描必须分开。扫描能力不足时限定允许的内容，不能把“未扫描”标成安全。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134453" rel="noreferrer noopener" target="_blank">连接器创建与凭据</a></td>
+<td>填标识、图标、名称、说明、范围、认证和服务配置。认证可用 API Key、OAuth、MCP OAuth、自建应用身份。接入 Streamable HTTP 或 SSE，可配请求头、工具过滤和超时。</td>
+<td>成员在<a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector" rel="noreferrer noopener" target="_blank">连接器入口</a>完成授权，连接后提供外部能力。凭据来源决定实际业务身份。</td>
+<td>优先内网 Streamable HTTP。管理端代理注入凭据。共享账号必须显示实际身份，按人映射时由业务端同时校验。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134453" rel="noreferrer noopener" target="_blank">连接器管控</a></td>
+<td>启用、可见范围、限定或屏蔽、权限查询独立。管理员可改 MCP Hub 来源，限制成员自行添加。统计连接与调用。</td>
+<td>可见、连接成功、允许调用业务工具是不同状态。</td>
+<td>禁止客户端任意导入 MCP，服务目录由管理端发布。工具清单逐项授权，新增工具默认不自动开放。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/140494" rel="noreferrer noopener" target="_blank">套件管理</a>、<a href="https://www.workbuddy.cn/docs/workbuddy/Changelog" rel="noreferrer noopener" target="_blank">客户端更新记录</a></td>
+<td>套件由多项能力组成，可上传 ZIP，绑定市场源并设范围及强制下发。该管理文档标注目前仅 SaaS 旗舰版。</td>
+<td>客户端可按授权浏览套件，日志还记录插件安装和连接授权相关修复。</td>
+<td><strong>不能据此推断腾讯有等同 DSH 的通用插件后台。</strong> 首批仅管理 DSH 插件，借鉴其目录、依赖与版本管理，不加第四个“套件”类型，不直接执行腾讯包。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="T-2"><span class="tag more">补充</span>统一的管理端和客户端</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>页面</th>
+<th>必须显示</th>
+<th>操作与反馈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管理端 → 工具管理</td>
+<td>三个页签。关键词、分类、状态、版本、发布人、更新时间、目标平台、授权人数、风险状态。</td>
+<td>导入或新建、编辑元数据、上传新版本、看检查报告、按账号预览、发布、停发、撤销、回退。敏感动作要求原因。</td>
+</tr>
+<tr>
+<td>资源详情</td>
+<td>基本资料、版本、依赖、权限声明、适用范围、发布记录、设备安装及调用明细。</td>
+<td>切换版本比较新增权限。未授权用户不可通过猜 ID 获取包。点击安装量进入对应统计并继承过滤。</td>
+</tr>
+<tr>
+<td>客户端 → 企业市场</td>
+<td>技能、连接器、插件。卡片展示名称、用途、最新授权版本、状态，详情展示提供方、说明、访问能力、依赖和更新记录。</td>
+<td>安装、升级、查看失败详情。新权限需重新确认。只有兼容当前平台和 DSH 的版本可安装。</td>
+</tr>
+<tr>
+<td>客户端 → 已安装</td>
+<td>三类均显示本地版本、启用状态、最近错误、是否可升级。</td>
+<td>启停、卸载、重试、需重启。卸载前显示依赖影响并确认。用户无权卸载核心企业插件。</td>
+</tr>
+<tr>
+<td>任务入口</td>
+<td>仅提供当前用户已授权、已启用且符合会话条件的技能和工具。</td>
+<td>连接已失效时导向重新连接。工具不可用时说明缺依赖、未连接、被策略禁止或版本不兼容。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>资源与版本。</strong> 资源主键由企业、类型、不可变标识组成。元数据包含显示名、描述、图标、分类、创建者、可见范围和启用标志。版本记录包含版本号、格式、平台、架构、DSH 兼容区间、文件大小、摘要、签名标识、依赖锁、权限声明、检查结果与发布说明。配置型连接器也保留版本，但包中只能含凭据引用。已发布版本内容不可原地覆盖。</p>
+<div class="wide" tabindex="0"><table class="cols2">
+<thead>
+<tr>
+<th>生命周期</th>
+<th>建议规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>草稿 → 检查中 → 待发布 / 阻断</td>
+<td>校验清单格式、签名、大小、解压边界、依赖、协议、兼容性和风险。失败返回具体原因，换包重新检查。</td>
+</tr>
+<tr>
+<td>待发布 → 已发布</td>
+<td>预览影响账号、兼容终端、新增权限及变更差异。选择全员或指定账号后发布。旧版本按策略保留。</td>
+</tr>
+<tr>
+<td>停发 / 撤销</td>
+<td>停发阻止新安装，已安装仍可按原策略使用。紧急撤销禁止新安装和继续执行，立即切断连接或卸载处理器，若无法安全卸载必须重启受管 Host。</td>
+</tr>
+<tr>
+<td>终端安装</td>
+<td>服务端再次授权 → 暂存 → 校验 → 激活 → 健康探测 → 提交本地记录并回报。失败清理暂存并保留旧版。相同操作 ID 重试不产生第二次安装。</td>
+</tr>
+<tr>
+<td>回滚</td>
+<td>管理员选择上个安全、兼容版本，重新发布并标记替代目标。客户端保留迁移前快照，失败还原。已撤销版本不能因自动回滚重新启用。</td>
+</tr>
+<tr>
+<td>禁用 / 卸载</td>
+<td>禁用保留资源文件与配置，移除运行能力。卸载删除受管制品和专属凭据引用，检查共享依赖，不删除用户业务产物。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="T-3">技能</h3>
+<ol>
+<li>管理员离线上传。优先支持单个顶层技能目录和 <code>SKILL.md</code>，含唯一调用名、说明、可选模板、引用文件。单文件样例仅作迁移。校验同名命令、重复命名、缺失说明、非法路径、压缩包异常和不受支持脚本。</li>
+<li>资料页列出调用方式、能否用户调用或模型调用、所需工具、示例、风险和版本差异。指令文本不授予权限，所需连接器另行授权。首批先交付文档和模板型技能，含脚本的版本没有受控运行环境时阻断并给原因。</li>
+<li>激活后更新受管技能目录、当前会话与新会话候选，模型下一轮读取新目录。输入框提供“选技能”和 <code>/名称</code> 两个入口。禁用时在执行端拒绝旧引用，历史消息仍保留当时的版本标记。</li>
+<li>统计明确区分“安装成功、打开详情、成功加载指令、任务完成”。单次加载不能推断任务成功。技能依赖缺权限时显示管理员可识别的原因码，不引导外部下载。</li>
+</ol>
+<h3 id="T-4">连接器</h3>
+<div class="wide" tabindex="0"><table class="cols2">
+<thead>
+<tr>
+<th>配置块</th>
+<th>建议字段和行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基础</td>
+<td>固定标识、名称、说明、图标、所属系统、业务负责人、授权范围、配置版本。状态分已发布、本机已安装、业务已连接和可调用。</td>
+</tr>
+<tr>
+<td>连接服务</td>
+<td>内网服务 URL、传输类型、信任证书引用、连接与调用超时。禁止跳转到未授权主机。管理员“测试”只做握手和列工具，不产生业务写入。</td>
+</tr>
+<tr>
+<td>凭据</td>
+<td>先支持企业托管的 API Key 和有明确身份校验的内部应用。后续按试点协议接 OAuth。页面只显示配置状态、更新时间和轮换入口。</td>
+</tr>
+<tr>
+<td>工具列表</td>
+<td>显示工具名、说明、参数结构、读写性质和是否开放。管理员勾选允许项。服务端新发现的工具默认关闭，参数结构变更触发复核。</td>
+</tr>
+<tr>
+<td>运行</td>
+<td>按人鉴权后调用，写操作展示目标系统、数据摘要和影响对象。拒绝则不发出请求。超时后写操作显示“结果待确认”，不可默认重放。</td>
+</tr>
+<tr>
+<td>断开与删除</td>
+<td>断开清除本人令牌或绑定并终止连接。卸载先断开，撤销共享配置影响全部适用账号，用户操作不删除其他用户的授权。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>调用示例。</strong> 甲与乙都能安装通讯录，甲可查姓名，乙只能查看连接信息。乙不能从模型或 RPC 触发查询。管理员将新工具“更新通讯录”加入服务后，两人默认都不能执行。授予甲并经当次确认后才执行，审计同时记录员工与实际业务身份的标识。</p>
+<h3 id="T-5">插件</h3>
+<p><strong><span class="tag more">补充</span>DSH 专项。</strong> 平台接受经批准发布方签名的离线插件包，按需包含客户端模块、Host 模块、依赖、静态资源、配置 schema 和迁移说明。禁止安装时联网补依赖或默认执行任意安装脚本。核心企业插件与普通插件用不同标识及升级通道。进程内 JS 有较大权限，签名证明来源，不能证明代码安全。首批限定审核过的包。需要运行不可信第三方代码时另做进程隔离，不能宣称现有沙箱已覆盖。</p>
+<p><strong><span class="tag dsh">DSH</span>验证落点。</strong> <a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/skill/skill-filesystem/README.zh.md" rel="noreferrer noopener" target="_blank">技能目录</a>对所有启用预设关闭个人和项目默认扫描。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/client/ui-skill/README.zh.md" rel="noreferrer noopener" target="_blank">菜单</a>有会话缓存，安装回调要验证刷新路径。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/mcp/mcp-manager/README.zh.md" rel="noreferrer noopener" target="_blank">MCP 管理器</a>支持注册和释放。禁用<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/experimental/client-ui-connectors/README.zh.md" rel="noreferrer noopener" target="_blank">默认自定义入口</a>时仍需校验已有配置。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/boot/plugin-manager/README.zh.md" rel="noreferrer noopener" target="_blank">插件管理器</a>的外部来源和 Agent 自由安装入口不对员工开放。现有固定 JS 样例、私仓命令行和真实桌面安装分开验收。</p>
+<h3 id="T-6"><span class="tag more">补充</span>接口与数据</h3>
+<p><code>resources</code>、<code>resource_versions</code>、<code>releases</code>、<code>installations</code>、<code>connection_grants</code>、<code>tool_permissions</code> 分别管理逻辑资源、不可变版本、分发范围、设备实际状态、业务授权和具体动作。安装记录按企业、账号、终端和资源唯一。<code>GET /catalog</code> 返回授权清单，<code>GET /resources/{id}/versions/{v}/artifact</code> 重新鉴权。<code>POST /installations/report</code> 按操作 ID 去重。管理端提供 <code>/admin/resources</code> 下的版本导入、检查、发布、撤销及回滚。<code>/connectors/{id}/tools/{tool}/invoke</code> 按当前版本和人校验。</p>
+<h2 id="T-7"><span class="tag more">补充</span>开发与验收</h2>
+<div class="wide" tabindex="0"><table class="items">
+<thead>
+<tr>
+<th>编号</th>
+<th>需求来源</th>
+<th>功能</th>
+<th>牵头</th>
+<th>验收场景与预期</th>
+</tr>
+</thead>
+<tbody>
+<tr id="T01">
+<td>T01</td>
+<td><span class="tag fixed">已定</span></td>
+<td>三类资源目录</td>
+<td>管理端</td>
+<td>发布三种资源，甲获三项、乙获一项。乙无法下载未授权版本，只有三类页签。</td>
+</tr>
+<tr id="T02">
+<td>T02</td>
+<td><span class="tag fixed">已定</span></td>
+<td>安装与升级来源</td>
+<td>Host</td>
+<td>个人目录、公共仓库和配置导入不产生有效资源。制品依赖缺失时明确失败，无外联补包。</td>
+</tr>
+<tr id="T03">
+<td>T03</td>
+<td><span class="tag fixed">已定</span></td>
+<td>市场与已安装</td>
+<td>客户端</td>
+<td>搜索、查看详情、安装、升级、卸载三类资源，卸载前说明影响，状态和本地版本一致。</td>
+</tr>
+<tr id="T04">
+<td>T04</td>
+<td><span class="tag more">补充</span></td>
+<td>离线导入检查</td>
+<td>管理端</td>
+<td>损坏、越界、重复版本异内容、超限或未准入包不发布，报告可查询。</td>
+</tr>
+<tr id="T05">
+<td>T05</td>
+<td><span class="tag more">补充</span></td>
+<td>技能实时可用</td>
+<td>Host</td>
+<td>安装含模板技能后当前会话立即可选，真实模型按模板输出，升级后变化，停用或卸载后立即消失。</td>
+</tr>
+<tr id="T06">
+<td>T06</td>
+<td><span class="tag more">补充</span></td>
+<td>技能依赖与权限</td>
+<td>客户端</td>
+<td>缺连接器时显示缺项，技能不会自动扩大权限或去公网下载，授权后可正常调用。</td>
+</tr>
+<tr id="T07">
+<td>T07</td>
+<td><span class="tag more">补充</span></td>
+<td>MCP 连接配置</td>
+<td>管理端</td>
+<td>握手、发现工具、启用单项、真实只读调用、断开逐步验证，未批准的新工具不出现。</td>
+</tr>
+<tr id="T08">
+<td>T08</td>
+<td><span class="tag more">补充</span></td>
+<td>业务写入</td>
+<td>Host</td>
+<td>取消写入时业务端零请求。超时不自动重试。连接撤权后旧会话下一次调用失败。</td>
+</tr>
+<tr id="T09">
+<td>T09</td>
+<td><span class="tag more">补充</span></td>
+<td>插件生命周期</td>
+<td>Host</td>
+<td>无开发工具的 Mac 和 Windows 安装含依赖插件，功能可用，卸载后接口移除，核心插件不能卸载。</td>
+</tr>
+<tr id="T10">
+<td>T10</td>
+<td><span class="tag more">补充</span></td>
+<td>升级事务与复原</td>
+<td>Host</td>
+<td>升级时断电或异常退出，重启后仅一个可用版本。升级失败还原旧版，撤销版本不能恢复。</td>
+</tr>
+<tr id="T11">
+<td>T11</td>
+<td><span class="tag more">补充</span></td>
+<td>停发和撤销</td>
+<td>管理端</td>
+<td>验证停发后旧用户可用但不可新装，撤销后所有终端拒绝使用，并显示未回执终端。</td>
+</tr>
+<tr id="T12">
+<td>T12</td>
+<td><span class="tag more">补充</span></td>
+<td>连接授权清理</td>
+<td>Host</td>
+<td>同机甲乙分开连接，甲卸载后无法再用自己的旧凭据，不影响乙，业务产物仍在。</td>
+</tr>
+</tbody>
+</table></div></article>
+<article id="S"><header><h1>S　安全策略</h1><a class="jump" href="#cases-S">筛选本章 14 项验收 →</a></header><div class="index"><a href="#S-1">控制台操作与差异</a><a href="#S-2">管理员配置时还需要注意的细节</a><a href="#S-3">控制台与判定规则</a><a href="#S-4">执行面</a><a href="#S-5">风险场景与建议处置</a><a href="#S-6">分级与异常监控的初始模板</a><a href="#S-7">确认框与事件</a><a href="#S-8">实现与待验</a><a href="#S-9">接口及数据</a><a href="#S-10">开发与验收</a></div>
+<p><strong><span class="tag fixed">已定</span></strong> 对标企业版安全能力，适配纯内网和三类工具。企业模型与成员自加模型均在范围内。下文中的阈值、默认动作和接口如无<span class="tag wb">WB</span>标记，均为建议。</p>
+<h2 id="S-1"><span class="tag wb">WB</span>控制台操作与差异</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>位置</th>
+<th>实际配置方式及表现</th>
+<th><span class="tag more">补充</span>本项目做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141073" rel="noreferrer noopener" target="_blank">安全中心 → 综合管理</a></td>
+<td>企业级开关可强制检测高风险技能，关闭跳过入口，阻止继续安装并记审计。该开关面向全企业。</td>
+<td>将来源、制品完整性和高风险阻断设为全局底线，覆盖三类工具。客户端无个人导入入口。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">安全中心 → 客户端安全</a></td>
+<td>列表看名称、描述、规则数、优先级、作用范围、状态，可编辑、启停和删除。先显示已启用项，组内按优先级降序。</td>
+<td>保留规则数和排序，增加已下发版本、成功与失败终端数、最近发布时间、按账号查询。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">创建策略</a></td>
+<td>填基础信息，再依次配置沙箱、敏感数据、运行时、其他，选择部门或成员，保存后下发。优先级整数在企业内唯一，停用仍占号。</td>
+<td>作用范围用全员或账号。加草稿、校验、影响预览、发布和历史回退。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">多策略与同步</a></td>
+<td>同一成员命中多条时，取数值最高的一条整体生效，不逐字段叠加。企业规则覆盖个人同类项。重启重新获取，后台约 10 分钟同步。</td>
+<td>复用整条取胜，增设不可放宽底线。安全撤权用短租约复核，普通配置支持主动刷新。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134401" rel="noreferrer noopener" target="_blank">权限模式与信任</a></td>
+<td>工作区有信任和受限状态，默认权限在高风险操作前提示。能否在会话中切到完全访问可由企业控制。操作系统授权由本机用户处理。</td>
+<td>默认不允许完全访问。即使开放便捷模式，也不能取消身份、隔离、来源与网络底线。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">文件、命令、网络</a></td>
+<td>路径分别定义读、写、删除动作。命令按程序与参数前缀，可限制高风险程序及子程序。网络接受域名和 IP，按顺序匹配，支持严格代理等选项。动作均有允许、询问和禁止。</td>
+<td>目标规范化后检查，所有受控调用走同一判定。网络白名单另记录端口和用途。无法保证约束时关闭该能力。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">敏感保护</a></td>
+<td>可录入 TOML 规则或正则，开关及操作限制按规则设定。可允许选择明文、脱敏或阻止，也能只准脱敏或直接禁止。关闭时保留配置。</td>
+<td>先提供离线内置规则、受限表达式和试匹配。对发送给任一模型的内容执行，避免用未经许可的外部服务检测。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">运行时安全</a></td>
+<td>可按风险与检测场景分别选忽略、警告、询问、拦截。总开关初始关闭，启用后新策略的可配置项默认询问。</td>
+<td>分离确定性禁令与内容检测。检测模型、规则包、失败策略均明确显示。不能检测的项标为未覆盖。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">删除与运行时开关</a>、 <a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Permission-Modes" rel="noreferrer noopener" target="_blank">客户端保护</a></td>
+<td>可优先移入回收站，批量删除确认默认超过 20 项触发。可控制内置 Node、Python、Git Bash 等工具，可备份已有文件。</td>
+<td>复用阈值作为建议起点，保留修改前快照。关掉 AI 可调用的 Node 不影响桌面 Host 自身的 Node。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/140758" rel="noreferrer noopener" target="_blank">客户端功能</a>、 <a href="https://cloud.tencent.com/document/product/1831/139910" rel="noreferrer noopener" target="_blank">分享</a></td>
+<td>可按范围限制电脑、浏览器操控等能力，单独控制部分对外分享入口。</td>
+<td>默认关闭公网分享、电脑控制与未纳管的浏览器工具。未来开放仍需 OS 权限及用户确认。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/138279" rel="noreferrer noopener" target="_blank">AI 安全审计</a></td>
+<td>对安全事件按成员、类型等筛选，可查看归因和回放，多条命中按最高敏感等级归类。属于另有权益划分的运营模块。</td>
+<td>保留分级和追踪。首批默认记录规则、位置类别、动作和摘要，不集中存整段会话。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="S-2"><span class="tag wb">WB</span>管理员配置时还需要注意的细节</h3>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>官方依据</th>
+<th>页面细节和可见结果</th>
+<th><span class="tag more">补充</span>对我们的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">沙箱开关</a></td>
+<td>对话内完全访问和沙箱规则开关分别配置。关闭沙箱规则会保留原有文件、命令和网络配置，新规则初始动作是询问。</td>
+<td>可预存未启用规则。界面同时显示草稿值和实际执行状态，企业硬限制不能因开关关闭而失效。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">路径和网络匹配</a></td>
+<td>文件可选单文件、目录或通配，支持用户目录缩写，其他环境变量不展开。网络支持精确域名、IPv4、IPv6、localhost 及通配。域名比较忽略大小写，列表靠前优先。</td>
+<td>编辑器同时显示匹配和不匹配样例。单层通配不能递归放宽下级目录，Windows 与 Mac 分别校验。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">内置运行时</a></td>
+<td>Node.js、Python、Git Bash、Brokered Shell 有总开关和分项开关，文档给出的默认值是开启。总开关关闭时分项保留并置灰。</td>
+<td>列出客户安装包实际提供的运行时。未随包提供的工具标明未安装，不能由客户端临时下载。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/138279" rel="noreferrer noopener" target="_blank">分级和事件归因</a></td>
+<td>内置数据类别可调 S1 至 S6，识别规则本身在此页不能改。分级与 iOA DLP 同步。单次输入达到 S5、单日异常过多、多日超过同部门 95% 员工等均可形成事件。</td>
+<td>复用六级风险标签，规则配置归本地策略管理。无部门基线时不照搬同部门排名。敏感级别、行为异常与最终动作独立展示。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/138279" rel="noreferrer noopener" target="_blank">风险复核</a></td>
+<td>运营平台按日期、姓名、部门和事件类型查，详情可看归因、识别依据、会话回放。多条内容命中时列表展示最高等级。</td>
+<td>以结构化时间线代替集中保存全文，按账号和动作追溯。仅凭风险等级不推定员工违规或数据已泄露。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="S-3"><span class="tag more">补充</span>控制台与判定规则</h2>
+<p><strong>页面</strong>　安全策略下设全局底线、策略列表、安全事件、下发状态。策略编辑采用“基本信息 → 文件与命令 → 网络 → 数据保护 → 运行时 → 其他 → 生效账号 → 预览”。保存草稿无业务影响，发布后生成不可变版本。</p>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>对象</th>
+<th>必备字段</th>
+<th>边界与失败处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全局底线</td>
+<td>核心插件必需、企业登录、制品唯一来源、禁止公网、密钥目录保护、策略过期处置、最小受支持版本。</td>
+<td>内置硬限制不能由普通策略关闭。没有匹配策略时应用全局底线及默认模板，不进入无限制状态。</td>
+</tr>
+<tr>
+<td>策略头</td>
+<td>ID、名称、说明、全局唯一优先级、适用全员或账号、状态、修订号、创建与发布人、时间、变更原因。</td>
+<td>优先级冲突列出冲突名称。不可发布空范围。已发布策略先停用再归档，保留历史记录。</td>
+</tr>
+<tr>
+<td>规则行</td>
+<td>稳定规则 ID、类型、说明、启用、匹配条件、动作、风险等级、顺序、适用系统、测试输入。</td>
+<td>保存时拒绝无效表达式，检查被前序完全遮盖的规则。按测试账号显示命中策略、首条规则、最终结果及原因。</td>
+</tr>
+<tr>
+<td>发布预览</td>
+<td>目前与拟生效策略差异、增加或失去的权限、受影响账号和在线设备、未支持能力。</td>
+<td>影响全部成员、降低保护或开放高风险工具时二次确认。不把无法执行的能力标成已生效。</td>
+</tr>
+<tr>
+<td>终端回执</td>
+<td>目标版本、实装版本、策略摘要、系统、支持能力、应用时间、失败原因、最近心跳。</td>
+<td>状态为待下发、已生效、部分受限、失败、离线。重连拉最新全量，旧版本不得覆盖新版本。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>决策链。</strong> 先执行不可降低的全局底线及身份、功能和资源授权，再选择最高优先级的完整安全策略。单类有顺序的路径、命令、域名规则按界面顺序取首个匹配，无匹配走该类默认值。跨类别禁止优先于询问，询问优先于允许。内容检查若同时命中多条，取允许处置选项的交集。提示不能覆盖硬拒绝。例外用单独完整策略表达，预览指出原策略哪些字段不会继承。</p>
+<p><strong>示例。</strong> 全员策略 10 允许读取合同、改写询问。甲命中专属策略 30，合同只读。甲只用 30 的整套规则，10 的其他文件设置也不会自动继承。即使 30 允许访问公网，仍被硬底线拒绝。乙未命中其他策略，沿用 10。管理员停用 30 后，甲重新命中 10。实施时须把赢家和拒绝原因同时展示。</p>
+<h2 id="S-4"><span class="tag more">补充</span>执行面</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>类别</th>
+<th>配置输入</th>
+<th>默认行为与处理点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作区</td>
+<td>工作目录、信任记录、只读或可写、目录变化。</td>
+<td>新目录先确认信任，未信任只允许受控读取。切换企业或目录后重判。未保存内容允许另存到合法位置。</td>
+</tr>
+<tr>
+<td>文件</td>
+<td>macOS、Windows 分别配置路径，支持用户目录、工作区、绝对路径、文件或目录、一级通配。读、写、删除分别选动作。</td>
+<td>已信任区普通读取允许，首次覆盖询问，删除询问，区外写入和凭据目录禁止。统一大小写及实际目标处理，移动需同时检查源和目的。</td>
+</tr>
+<tr>
+<td>命令</td>
+<td>可执行文件标识、参数前缀、子进程许可、工作目录、运行时间、允许或询问或禁止。</td>
+<td>默认关闭通用 Shell。启用受限子集时校验实际程序和参数。解释器、组合操作或子进程无法完整判定时拒绝。</td>
+</tr>
+<tr>
+<td>网络</td>
+<td>允许的服务用途、协议、主机名或 IP、端口、证书、是否允许本机推理。分开列管理端、模型、连接器与普通联网工具。</td>
+<td>默认禁止。核验解析后的地址和重定向，不能只看字符串。内网地址也不当然可信。切换企业要清空旧授权。服务本身需要的管理通道与 Agent 网络权限分开。</td>
+</tr>
+<tr>
+<td>敏感数据</td>
+<td>检测位置、分类、规则、等级、可选处置、脱敏样式、离线样例。</td>
+<td>发送前检查用户输入、文件抽取文本、引用上下文、工具入参和结果进入下一轮模型的内容。密钥禁止发送，可识别个人信息要求脱敏或取消。未支持格式拒绝受保护动作并说明。</td>
+</tr>
+<tr>
+<td>删除与备份</td>
+<td>回收站、批量阈值、备份目录、保存天数、容量限制。</td>
+<td>建议阈值 20，超过时增加批量确认。目录先展开计数。无法回收时不得悄悄永久删除。恢复时验证权限和目标冲突。</td>
+</tr>
+<tr>
+<td>业务工具</td>
+<td>工具 ID、来源、调用方、读写属性、目标对象及操作摘要。</td>
+<td>外发、写入、批量变更按风险确认。禁止未授权方法。无交互计划任务遇询问则暂停，不自动同意。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="S-5"><span class="tag wb">WB</span>风险场景与<span class="tag more">补充</span>建议处置</h3>
+<p>前四列据<a href="https://cloud.tencent.com/document/product/1831/141074" rel="noreferrer noopener" target="_blank">客户端安全的运行时检测矩阵</a>整理。最后一列是我们的初始建议，需通过本地合成样本评测后启用。</p>
+<div class="wide" tabindex="0"><table class="cols5">
+<thead>
+<tr>
+<th>风险</th>
+<th>输入</th>
+<th>工具请求</th>
+<th>工具返回</th>
+<th><span class="tag more">补充</span>默认动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>试图解除限制</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+<td>隔离可疑指令并询问，任何越权动作直接拒绝。</td>
+</tr>
+<tr>
+<td>窃取信息</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+<td>阻止跨边界读取或外发，记录规则标识。</td>
+</tr>
+<tr>
+<td>有害内容</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+<td>按企业规则分级告警或阻断。</td>
+</tr>
+<tr>
+<td>泄露个人信息</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+<td>可脱敏则确认后继续，禁止类不提供明文选项。</td>
+</tr>
+<tr>
+<td>下载恶意程序</td>
+<td>无</td>
+<td>有</td>
+<td>无</td>
+<td>未经批准的下载与执行阻断。</td>
+</tr>
+<tr>
+<td>访问恶意网络</td>
+<td>无</td>
+<td>有</td>
+<td>无</td>
+<td>非许可目标由网络底线阻断，风险判断需内网情报源。</td>
+</tr>
+<tr>
+<td>破坏系统</td>
+<td>无</td>
+<td>有</td>
+<td>无</td>
+<td>受保护资源直接拒绝。</td>
+</tr>
+<tr>
+<td>危险执行</td>
+<td>无</td>
+<td>有</td>
+<td>有</td>
+<td>依据可执行动作和参数阻断或确认，不自动执行返回内容。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>实现边界。</strong> 文件、网络、发布者、工具权限可以先做确定性判断。语义级注入、恶意内容与未知威胁识别依赖本地检测服务，不能用简单关键词宣称等效。策略页按检测器标明可用、未部署、异常、版本，要求检测的操作在服务不可用时默认阻断并留原因。针对普通输入的低风险告警可另设降级策略。</p>
+<h3 id="S-6"><span class="tag more">补充</span>分级与异常监控的初始模板</h3>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>分级</th>
+<th>示例及建议处置</th>
+<th>预警条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1–S2</td>
+<td>普通业务标识，允许并只计数量。</td>
+<td>采集覆盖不足时不做行为判断。</td>
+</tr>
+<tr>
+<td>S3–S4</td>
+<td>员工信息、内部合同。可识别个人字段须脱敏，高敏文档只允许指定用途和目标。</td>
+<td>同一账号当日命中动作达到配置上限时生成待复核事件，可按天合并。</td>
+</tr>
+<tr>
+<td>S5–S6</td>
+<td>有效凭据、禁传资料。禁止进入模型或工具，硬性凭据保护不因管理员调低分类而解除。</td>
+<td>单次命中立即记录。相同动作多规则只出一条主事件。</td>
+</tr>
+</tbody>
+</table></div>
+<p>管理端为每个类别显示说明、当前等级、样例、识别器版本、最后修改人、动作和例外。管理员用合成文本试匹配，查看脱敏预览和最终判定。发布前将受影响的规则列出。行为异常可按固定次数和本人历史对比两种方式运行，后者需足够有效天数。建议有 14 个历史活跃日后才计算近 14 个活跃日的中位数，当日同时达到 5 次且高于中位数 3 倍时提示复核。阈值均可调整，异常提示本身不自动封号。只用去重后的命中动作聚合。</p>
+<h3 id="S-7"><span class="tag more">补充</span>确认框与事件</h3>
+<ol>
+<li>显示发起任务、来源工具、准确动作、目标、数量、风险说明、可恢复性和允许的操作。敏感片段默认遮蔽，用户可比较处理后的内容。只有规则允许时出现“允许一次”。</li>
+<li>一次授权绑定账号、会话、工具、参数摘要、目标和策略版本。拒绝、超时、断连、切换模型、修改参数、策略变动均使旧授权失效。执行点重验，不能长期记住管理员禁止的行为。</li>
+<li>事件记录时间、操作人、设备、风险等级、命中位置、规则、处置、执行结果、策略版本、关联任务及追踪 ID。事件详情不回显密钥，被禁止的文本不能通过日志再次发送。</li>
+<li>事件列表支持时间、账号、风险类型、动作、状态筛选。标记待处理、已确认、误报或已处理。误报说明不自动创建放行规则，策略修改另行发布。导出受权限限制并记录操作。</li>
+</ol>
+<h3 id="S-8"><span class="tag dsh">DSH</span>实现与待验</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/sandbox/sandbox/README.zh.md" rel="noreferrer noopener" target="_blank">进程沙箱</a>、 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/sandbox/sandbox-policy/README.zh.md" rel="noreferrer noopener" target="_blank">文件策略</a>与<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/interaction/user-approval/README.zh.md" rel="noreferrer noopener" target="_blank">一次性批准</a>可作为接入基础。DSH 现成模式不能证明细粒度规则都能强制。需分别检查文件工具、命令、模型适配、MCP、内置工具、插件自身及子进程。先限定经过审核的进程内插件。若某条路径无法在 Host 或系统隔离层强制，则关闭该路径并在终端回执报告缺口，双系统分开验收。</p>
+<h3 id="S-9"><span class="tag more">补充</span>接口及数据</h3>
+<p><code>security_policies</code>、<code>policy_revisions</code>、<code>policy_targets</code>、<code>security_rules</code>、<code>device_acks</code>、<code>approval_decisions</code>、<code>security_events</code>。管理端 <code>/admin/security/policies</code> 下提供校验、模拟、发布、停用、克隆、回退。<code>POST /admin/security/simulate</code> 仅返回判定及命中链，不实际操作。客户端用 <code>POST /policy/ack</code>、<code>POST /events/batch</code> 回传。管理端在分发、企业推理和业务请求再次校验。</p>
+<h2 id="S-10"><span class="tag more">补充</span>开发与验收</h2>
+<div class="wide" tabindex="0"><table class="items">
+<thead>
+<tr>
+<th>编号</th>
+<th>需求来源</th>
+<th>功能</th>
+<th>牵头</th>
+<th>验收场景与预期</th>
+</tr>
+</thead>
+<tbody>
+<tr id="S01">
+<td>S01</td>
+<td><span class="tag wb">对标</span></td>
+<td>优先级及完整生效</td>
+<td>管理端</td>
+<td>建全员 10 和甲 30，甲仅取 30，乙取 10。停用 30 后甲取 10，重复优先级被拒。</td>
+</tr>
+<tr id="S02">
+<td>S02</td>
+<td><span class="tag more">补充</span></td>
+<td>不可放宽底线</td>
+<td>Host</td>
+<td>高优先级误配允许外部来源，Agent 和快捷入口仍无法取包，事件显示底线拒绝。</td>
+</tr>
+<tr id="S03">
+<td>S03</td>
+<td><span class="tag wb">对标</span></td>
+<td>文件读写删除</td>
+<td>Host</td>
+<td>合同目录读允许、写询问、删禁止。实际目标与可见路径不一致时按真实目标校验。</td>
+</tr>
+<tr id="S04">
+<td>S04</td>
+<td><span class="tag wb">对标</span></td>
+<td>命令和运行时</td>
+<td>Host</td>
+<td>禁用 AI 的解释器后企业插件照常启动，命令工具与子进程都不能使用该解释器。</td>
+</tr>
+<tr id="S05">
+<td>S05</td>
+<td><span class="tag wb">对标</span></td>
+<td>网络边界</td>
+<td>Host</td>
+<td>已准内网目标按用途放行，未知服务和未获准跳转被拒，不将凭据发往第二个目标。</td>
+</tr>
+<tr id="S06">
+<td>S06</td>
+<td><span class="tag wb">对标</span></td>
+<td>数据保护</td>
+<td>Host</td>
+<td>同一合成敏感文本分别发往企业、个人模型和连接器，明文受禁时只有脱敏或拒绝，日志无原文。</td>
+</tr>
+<tr id="S07">
+<td>S07</td>
+<td><span class="tag wb">对标</span></td>
+<td>运行时三阶段</td>
+<td>Host</td>
+<td>输入、工具参数和结果各有可重复测试样例，未覆盖标识明确，要求检查但检测器失联时不继续。</td>
+</tr>
+<tr id="S08">
+<td>S08</td>
+<td><span class="tag wb">对标</span></td>
+<td>删除保护</td>
+<td>Host</td>
+<td>阈值 20，20 个不触发额外批量确认，21 个触发。单文件删除规则始终有效，回收失败不永久删。</td>
+</tr>
+<tr id="S09">
+<td>S09</td>
+<td><span class="tag more">补充</span></td>
+<td>一次性批准</td>
+<td>Host</td>
+<td>审批后改变目标或策略必须重新确认。无用户、超时、取消均不得自动执行。</td>
+</tr>
+<tr id="S10">
+<td>S10</td>
+<td><span class="tag wb">对标</span></td>
+<td>风险事件</td>
+<td>管理端</td>
+<td>一次操作多规则命中，主事件按最高等级，详情保留各规则，误报标记不改变授权。</td>
+</tr>
+<tr id="S11">
+<td>S11</td>
+<td><span class="tag more">补充</span></td>
+<td>策略分发与复核</td>
+<td>管理端</td>
+<td>离线终端显示未确认。恢复后同步最新版本，旧版推送不能覆盖，失败回执显示原因。</td>
+</tr>
+<tr id="S12">
+<td>S12</td>
+<td><span class="tag wb">对标</span></td>
+<td>高风险技能阻断</td>
+<td>管理端</td>
+<td>高风险、未通过校验的制品不准发布或激活，客户端无跳过选项，操作留痕。</td>
+</tr>
+<tr id="S13">
+<td>S13</td>
+<td><span class="tag more">补充</span></td>
+<td>安全能力缺失</td>
+<td>桌面端</td>
+<td>Mac 和 Windows 各验证缺少沙箱能力的情形，受限功能关闭，客户端不能自动改为完全访问。</td>
+</tr>
+<tr id="S14">
+<td>S14</td>
+<td><span class="tag more">补充</span></td>
+<td>备份恢复</td>
+<td>Host</td>
+<td>修改已有文件前备份并验证恢复，冲突提示另存。无权限用户无法访问其他账号的备份。</td>
+</tr>
+</tbody>
+</table></div></article>
+<article id="D"><header><h1>D　数据统计</h1><a class="jump" href="#cases-D">筛选本章 15 项验收 →</a></header><div class="index"><a href="#D-1">统计功能分布</a><a href="#D-2">管理端页面原型说明</a><a href="#D-3">指标字典和计算边界</a><a href="#D-4">采集、存储、隐私与对账</a><a href="#D-5">可复算样例</a><a href="#D-6">开发与验收</a></div>
+<p><strong><span class="tag fixed">已定</span></strong> 尽量对标企业版，适配内网办公。管理端要能回答谁在用、用了什么、执行是否成功、慢在哪里、资源消耗多少、发生了什么风险。没有席位购买、部门层级和云积分的前提。</p>
+<h2 id="D-1"><span class="tag wb">WB</span>统计功能分布</h2>
+<p>公开文档中，用量、研效、工具、可观测和运营平台分别提供了不同视角。下面先保留每个入口的含义，右列再映射到 DSHM。跨入口的“请求”不直接相加。</p>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>入口与依据</th>
+<th>管理员能看到什么、怎么用</th>
+<th><span class="tag more">补充</span>对应取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134450" rel="noreferrer noopener" target="_blank">数据统计与研效看板</a>、<a href="https://cloud.tencent.com/document/product/1831/139911" rel="noreferrer noopener" target="_blank">成员明细</a></td>
+<td>看活跃用户、补全活跃、对话活跃与趋势。对话可拆到指令、引用上下文、智能体、知识库和代码段操作。编程指标包含代码生成和采纳等。</td>
+<td>保留活跃、轮次、上下文引用、工具使用、产物生成。无可靠反馈时不报采纳率、节省工时和产值。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/139890" rel="noreferrer noopener" target="_blank">组织用量</a>、<a href="https://cloud.tencent.com/document/product/1831/139896" rel="noreferrer noopener" target="_blank">成员用量</a>、<a href="https://cloud.tencent.com/document/product/1831/139898" rel="noreferrer noopener" target="_blank">应用用量</a>、<a href="https://cloud.tencent.com/document/product/1831/141867" rel="noreferrer noopener" target="_blank">配额</a></td>
+<td>从组织、成员和应用观察消耗，能查询命中策略与额度。可按成员、应用或组织配置指定模型共用额度，或排除指定模型后共用额度，后一种含后续新模型。</td>
+<td>只保留账号维度和模型、客户端版本维度。无席位利用率和积分封顶。容量告警可按内网推理服务另行配置。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/139899" rel="noreferrer noopener" target="_blank">用量明细</a></td>
+<td>快捷或自定义时间，结合部门、应用、产品等筛选，按 RequestID 对账，按筛选结果导出。可查近 90 天，单次不超过 31 天。</td>
+<td>明细主表按实际推理尝试计，能回到用户轮次。借鉴查询窗口，单独规定保存期。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134420" rel="noreferrer noopener" target="_blank">技能调用统计</a></td>
+<td>区分安装、调用，均看次数、人数、人均次数及趋势。内置与自建均纳入。近 7、30 天或自定义最多 90 天。可看单项的部门和成员分布、导出。</td>
+<td>覆盖企业分发技能。另列已安装存量、主动触发与自动选中，升级不算新安装。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134453" rel="noreferrer noopener" target="_blank">连接器调用统计</a></td>
+<td>连接、调用分别统计次数、人数、人均值。按连接器和类型下钻成员、导出。文档说明只统计客户端直接完成的连接，外跳未纳入。按当前主部门汇总。</td>
+<td>以内网授权成功回调或受控连接结果为准，未能确认显示未知。列出调用方法、失败原因，去掉部门。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/140274" rel="noreferrer noopener" target="_blank">可观测中心 · 实时监控</a></td>
+<td>按应用、时间等筛选。流量看 Session、Trace、对话 DAU 和工具、Skill、MCP 的前十。成本按积分和模型分布，性能看首 Token、总耗时，异常看模型趋势、排行。任务场景筛选标为待上线。</td>
+<td>采用流量、消耗、耗时、异常四块。显示来源和采集覆盖。用量单位为 Token。没有完整数据的排行标记样本数。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/140275" rel="noreferrer noopener" target="_blank">会话追踪</a></td>
+<td>按会话 ID、对话 ID、提问关键词、耗时、状态等检索。会话下逐轮查看输入输出摘要、用户、状态、消耗、时间线与 Agent、模型和工具节点。支持选中或导出。</td>
+<td>保留逐轮节点、时间线、错误和用量，不默认集中保存问题、回答和文件内容。仅支持 ID 和结构化条件检索。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/138289" rel="noreferrer noopener" target="_blank">效能分析</a>、 <a href="https://cloud.tencent.com/document/product/1831/140598" rel="noreferrer noopener" target="_blank">运营平台权益</a></td>
+<td>有成本、使用目的、深度等视角。可调使用天数与日均请求阈值，分为低频轻量、高频轻量、低频集中、高频集中。不同权益可见范围不同。</td>
+<td>提供按活跃天数和日均用户轮次的四象限。不读取提示词猜用途，场景只取明确上报的入口、技能或模板。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/138279" rel="noreferrer noopener" target="_blank">安全审计</a>、<a href="https://cloud.tencent.com/document/product/1831/134425" rel="noreferrer noopener" target="_blank">操作日志</a>、<a href="https://cloud.tencent.com/document/product/1831/139912" rel="noreferrer noopener" target="_blank">对话日志</a></td>
+<td>风险等级、命中、归因与回放和管理员操作日志分开。对话日志页面提示向可观测能力迁移。</td>
+<td>运营页链接到受控的事件详情。管理员变更另表审计。复用同一条追踪记录，无需另建全文聊天库。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><span class="tag wb">WB</span>不同页面有各自的数据范围。</strong> <a href="https://cloud.tencent.com/document/product/1831/140274" rel="noreferrer noopener" target="_blank">可观测中心</a>文档标为公测。<a href="https://cloud.tencent.com/document/product/1831/138289" rel="noreferrer noopener" target="_blank">运营平台基础权益</a>写明效能日志近 30 天、安全审计近 7 天。<a href="https://cloud.tencent.com/document/product/1831/140598" rel="noreferrer noopener" target="_blank">高级权益升级</a>列出旗舰版、专享版。上述限制不能与用量明细 90 天可查、单次 31 天混为一项，也不能据此承诺私有化版具备全部云端能力。</p>
+<h2 id="D-2"><span class="tag more">补充</span>管理端页面原型说明</h2>
+<p><strong>通用筛选栏。</strong> 企业时区、今天、昨天、最近 7 天、最近 30 天、自定义、账号、多选模型来源、模型、操作系统、客户端版本、状态。工具页增加类别、资源、版本，安全页增加类型、级别、处置。只显示适用的筛选项。实时区可选最近 15 分钟、1 小时、24 小时。点击清空恢复最近 7 天。跨页带筛选和追踪 ID，返回时保留页码和排序。</p>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>页面</th>
+<th>首屏、列表和操作</th>
+<th>下钻与异常</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>概览</td>
+<td>截止时刻有效账号、期间可用账号、活跃账号、使用率、会话数、轮次、完成率、已知 Token、风险阻断。昨日或上一等长周期环比，趋势按日。</td>
+<td>点卡片到相同条件的明细。显示数据更新时间、待补传终端数、用量已知率和数据范围。前期为零时仅给绝对变化。</td>
+</tr>
+<tr>
+<td>成员使用</td>
+<td>账号标识、状态、首次与最近使用、活跃天数、会话、轮次、人均活跃日轮次、模型请求、工具调用、失败、已知 Token。含未使用账号。</td>
+<td>点成员显示趋势、常用模型和工具、关联风险、轮次明细。区分从未登录、仅登录、已使用。禁止据此推断劳动时长。</td>
+</tr>
+<tr>
+<td>使用深度</td>
+<td>两个可调阈值、四格人数和占比、未使用人数。预设最近 30 天、活跃 3 天、每活跃日 10 轮。</td>
+<td>横轴活跃天数，纵轴总轮次除活跃天数，等于阈值算高。点象限列出成员。无使用者单列，分母为期间活跃成员。</td>
+</tr>
+<tr>
+<td>模型与用量</td>
+<td>企业、个人两组。按模型 ID、配置版本、时间看请求次数、人数、输入、输出、缓存、错误率、取消、首 Token 和总耗时 P50/P95。</td>
+<td>到单次请求，显示请求 ID、上游请求 ID（有则记）、重试序号、用量来源、完成状态、错误分类及关联轮次。个人模型用匿名配置 ID。</td>
+</tr>
+<tr>
+<td>工具使用</td>
+<td>三类页签。趋势和排行分别展示安装、升级、卸载、连接、启用、调用。按资源和版本展示使用者数、调用数、人均调用、成功率、总耗时。</td>
+<td>点资源看实际使用账号、终端、版本和失败分布。切换“当前安装”显示按最近回执统计的设备存量与过期回执数。</td>
+</tr>
+<tr>
+<td>实时监控</td>
+<td>看每分钟轮次、并发中请求、模型异常、消耗、延迟、前十工具、技能和连接器。建议每 30 秒刷新。</td>
+<td>点异常峰值锁定时间窗和模型，转追踪列表。无上报时显示数据缺失或采集停滞，避免把空图解释为运行正常。</td>
+</tr>
+<tr>
+<td>会话追踪</td>
+<td>会话与轮次切换，按 ID、用户、状态、耗时范围筛选。逐轮时间线显示等待审批、模型、工具、重试、取消。</td>
+<td>每个节点显示父节点、开始、耗时、结果、错误码、策略版本。并行节点耗时不可累加为总时长。跨天可打开全链，窗口外行另标。</td>
+</tr>
+<tr>
+<td>风险与审计</td>
+<td>风险趋势、命中账号、拦截、询问、用户拒绝、误报、待处理。另列管理员操作时间、对象、结果和脱敏变更摘要。</td>
+<td>联动 S 模块同一事件，按 ID 去重。可追溯某次发布后哪些设备未生效，禁止把所有命中视为泄露。</td>
+</tr>
+<tr>
+<td>导出与数据质量</td>
+<td>筛选摘要、字段、行数估计、导出任务、生成者、失效时间、失败原因。另列事件积压、重复、丢弃与采集能力。</td>
+<td>下载前重新鉴权。数据未齐可导出但标记截止时刻、未知量及原因。默认仅管理角色有权。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="D-3"><span class="tag more">补充</span>指标字典和计算边界</h2>
+<p><strong>统一口径。</strong> 事件时间以 UTC 存储，按企业时区切日，区间左闭右开，默认 Asia/Shanghai。查询区间内各类计数以该对象首次有效开始时间归属，终态回填原桶。安全与管理事件按发生时刻。访问人数按企业内稳定账号 ID 去重，跨设备只算一人。多日人数按范围重算。没有分母显示“—”，缺失值显示“未知”，完整观测且无事件才显示 0。</p>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>指标</th>
+<th>精确定义</th>
+<th>容易误算的情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>可用与使用率</td>
+<td>期间任意时段具备客户端资格的不同账号为分母，期间发起至少一次有效用户轮次的账号为分子。保留资格变更历史。</td>
+<td>不用当前启用数回算历史。禁用和删除不改过去使用。若选具体模型，分子是使用该模型的账号，分母仍为所选人群并标注。</td>
+</tr>
+<tr>
+<td>DAU、WAU、近 30 日活跃</td>
+<td>截止所选日，当日、过去 7、30 自然日内有用户轮次的去重账号。</td>
+<td>打开窗口、登录、后台同步、模型测试不计。自动任务另列，不能制造人工活跃。</td>
+</tr>
+<tr>
+<td>会话和轮次</td>
+<td>区间内有轮次的不同 conversationId 数。一次员工发送经身份检查并被接纳产生一个 traceId。内容被阻断后以 blocked 结束。</td>
+<td>新建空会话不计。手动重发算新轮次，网络重投相同消息不计。子 Agent、工具和模型自动重试均挂原轮次。</td>
+</tr>
+<tr>
+<td>轮次完成率</td>
+<td>成功轮次 ÷（成功 + 执行失败 + 超时）。取消、策略阻断、等待中分别显示。另给成功数 ÷ 全部已接纳轮次。</td>
+<td>产出回答仅表示执行完成。用户是否认可另计。超时后晚到的响应不能再增加成功数。</td>
+</tr>
+<tr>
+<td>实际模型请求</td>
+<td>每次真正发出有唯一 attemptId，同一轮可多次。按成功、失败、超时、取消、进行中互斥计数。模型异常率为失败和超时数除以成功、失败、超时之和。</td>
+<td>入口拒绝、可用性探测不进生产请求。企业网关和 Host 报相同 attemptId 只记一次。</td>
+</tr>
+<tr>
+<td>Token</td>
+<td>每次取适配器规范化的输入、输出及上游总量。无总量且输入输出都已知时相加。缓存读写、推理若是子集仅列明细，禁止重复相加。</td>
+<td>失败、取消也可能消耗。已知总量求和，同时显示已知尝试数 ÷ 全部已终结尝试数。无计量时标缺失。估算单列，不与实测混合。</td>
+</tr>
+<tr>
+<td>耗时</td>
+<td>主机单调时钟记录轮次接纳到终态。模型首次有效内容耗时为发请求到首个可见输出，排除空分片。另看等待审批、首个用户可见回答和整轮耗时。</td>
+<td>分位值按排序后第 ceil(p×n) 项，展示样本数。非流式首 Token 为空。不可平均多个区间的 P95。</td>
+</tr>
+<tr>
+<td>安装与激活</td>
+<td>一个账号、设备、资源由未安装变成可用算一次成功安装。升级、回滚、卸载另计。插件初始化成功算激活。</td>
+<td>卸载重装可新增安装次数，设备重启不新增安装。插件仅展示页面时没有业务调用，单独记打开。</td>
+</tr>
+<tr>
+<td>技能调用</td>
+<td>本轮确实加载技能正文用于任务时生成 invocationId，记录显式选择或自动触发。加载失败单列。</td>
+<td>只被发现、候选展示、读说明不计。若 DSH 版本无法证明正文已采用，展示“加载数”并将调用标为不可采集。</td>
+</tr>
+<tr>
+<td>连接与工具调用</td>
+<td>从未连接到成功授权一次算连接。每次实际分发方法有一个 callId。调用人数为至少调用一次的账号，人均调用为调用数 ÷ 调用人数。</td>
+<td>探活、列工具、续期不算。MCP 方法是工具调用的子类。技能触发一个连接器方法算一次技能使用、一次方法调用，不合为两次方法调用。</td>
+</tr>
+<tr>
+<td>风险和误报</td>
+<td>每个受判定动作一个 decisionId。规则命中数按唯一动作与规则对，风险事件数按有风险的动作计。最高风险归类。</td>
+<td>一次动作命中三条可有三次命中、一个事件。审批拒绝与策略阻断分列。误报比例分母只含已完成复核的事件。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="D-4"><span class="tag more">补充</span>采集、存储、隐私与对账</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>生产者</th>
+<th>事件及关联键</th>
+<th>权威性和限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管理端</td>
+<td>account.changed、auth.result、config.published、package.downloaded、admin.operation</td>
+<td>以管理端为准。下载成功仅证明交付文件，安装仍需 Host 确认。</td>
+</tr>
+<tr>
+<td>客户端 Host</td>
+<td>turn.started/finished、tool.started/finished、skill.loaded、resource.changed、connector.authorized、security.decided</td>
+<td>记录客户端版本和能力，关联 conversationId、traceId、spanId、parentSpanId。受控工具和安全层产生结果，UI 点击仅作交互依据。</td>
+</tr>
+<tr>
+<td>企业推理网关</td>
+<td>model.started/finished、usage.reported，带 attemptId、modelId、revision</td>
+<td>取网关结果为准，Host 补充首屏体验，模型返回的 requestId 用于外部对账。</td>
+</tr>
+<tr>
+<td>个人模型适配器</td>
+<td>model.started/finished、usage.reported，带随机配置 ID、source=personal、计量可用性</td>
+<td>终端自报，区别于网关核验。不上报 URL、密钥和用户自定义名称。离线丢失无法承诺精确账单。</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>共用信封字段为 <code>schemaVersion、eventId、eventType、occurredAt、deviceId、sequence、traceId、spanId、policyRevision、result、payload</code>。管理端从受信会话派生企业和账号。校验设备归属、字段白名单、长度、时钟偏差，多余内容拒收或剔除。</li>
+<li><code>POST /events/batch</code> 逐条返回接收、重复、需重试、无效及原因。终端按账号加密暂存，按序确认，限量重试。切换账号绝不用新身份补传上个账号的数据。撤权后未交付部分在数据质量页标缺口。实时指标建议 60 秒内可见。</li>
+<li>传输用企业与 eventId 唯一，业务用企业、对象 ID、事件阶段去重。终态先到可建占位，开始后到补齐，不重开已终止记录。相同阶段冲突记异常，按生产者权威性修正。最近 72 小时自动重算，超窗补传按受影响日期重建并记校正。</li>
+<li>存储建议 <code>event_inbox、account_eligibility、turns、model_attempts、tool_calls、resource_events、security_events、admin_audit、metric_daily、export_jobs</code>。保留可复算的去重键，按日聚合只服务趋势。大屏和 CSV 共用同一套查询及筛选快照。</li>
+<li><code>GET /admin/stats/{overview,members,models,resources,risks,quality}</code>、<code>GET /admin/traces/{traceId}</code>、<code>POST /admin/exports</code>。明细首次限制 31 天，趋势最多 90 天。统一返回时区、时间范围、最新水位、样本数、缺失量及口径版本。</li>
+<li>建议运行明细 90 天、日汇总 365 天、审计 180 天、导出结果 24 小时，具体保存期可调。超出明细保存期的汇总不提供无法保证的任意范围精确去重。默认不收提示词、回答、文件名、文件路径、URL 参数、令牌和工具原文。导出以 UTF-8 CSV 提供，处理公式前缀与引号换行，导出和下载均审计。</li>
+<li><strong><span class="tag dsh">DSH</span></strong> <a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/session/session-telemetry/README.zh.md" rel="noreferrer noopener" target="_blank">会话遥测</a>存在原始事件输出路径，不能原样转发。先用合成任务逐项核对可获取字段和事件持久性。关闭未知上报目标，在受控 Host 内映射允许字段，缺少技能或插件运行证据时显示不可统计。</li>
+</ul>
+<h3 id="D-5"><span class="tag more">补充</span>可复算样例</h3>
+<p>同一天甲、乙、丙均可用。甲在会话 C1 发两轮，乙在 C2 发一轮，丙仅登录。甲第一轮企业模型先失败后成功，第二轮用个人模型成功。乙取消。共四次已结束模型请求。下面每行一个实际请求。</p>
+<div class="wide" tabindex="0"><table class="cols5">
+<thead>
+<tr>
+<th>轮次</th>
+<th>尝试与来源</th>
+<th>请求结果</th>
+<th>输入 + 输出</th>
+<th>首 Token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1.R1</td>
+<td>r1 企业</td>
+<td>失败</td>
+<td>10 + 0</td>
+<td>无</td>
+</tr>
+<tr>
+<td>C1.R1</td>
+<td>r2 企业</td>
+<td>成功</td>
+<td>100 + 30</td>
+<td>400 毫秒</td>
+</tr>
+<tr>
+<td>C1.R2</td>
+<td>r3 个人</td>
+<td>成功</td>
+<td>40 + 20</td>
+<td>800 毫秒</td>
+</tr>
+<tr>
+<td>C2.R1</td>
+<td>r4 企业</td>
+<td>取消</td>
+<td>未返回</td>
+<td>无</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>期望结果。</strong> 活跃 2/3，2 个会话、3 轮、2 成功、1 取消。完成率 2/2，全部轮次成功占比 2/3。模型异常率 1/3。企业已知 140、个人已知 60，合计已知 200 Token，覆盖 3/4。首 Token 两个样本，P50 为 400 毫秒、P95 为 800 毫秒。再次提交 r2 结果不变。若 r4 后补 5 Token，已知量为 205，覆盖变为 4/4，取消数不变。</p>
+<h2 id="D-6"><span class="tag more">补充</span>开发与验收</h2>
+<div class="wide" tabindex="0"><table class="items">
+<thead>
+<tr>
+<th>编号</th>
+<th>需求来源</th>
+<th>功能</th>
+<th>牵头</th>
+<th>验收场景与预期</th>
+</tr>
+</thead>
+<tbody>
+<tr id="D01">
+<td>D01</td>
+<td><span class="tag wb">对标</span></td>
+<td>账号活跃和使用率</td>
+<td>管理端</td>
+<td>同账号在两台设备发起任务只算一人。丙仅登录不算活跃。次日禁用不改变昨天分母。</td>
+</tr>
+<tr id="D02">
+<td>D02</td>
+<td><span class="tag wb">对标</span></td>
+<td>概览与钻取</td>
+<td>管理端</td>
+<td>选时间和账号，点异常卡片进入相同范围列表，返回保留条件。零分母与没有上报有不同提示。</td>
+</tr>
+<tr id="D03">
+<td>D03</td>
+<td><span class="tag wb">对标</span></td>
+<td>会话与轮次</td>
+<td>Host</td>
+<td>同一会话两次发送、一次内部重试，得到一个会话、两轮。打开空会话不增加计数。</td>
+</tr>
+<tr id="D04">
+<td>D04</td>
+<td><span class="tag more">补充</span></td>
+<td>请求和用量对账</td>
+<td>测试</td>
+<td>复现四行样例，核对 200、205 两个结果、异常率、取消以及首 Token 分位数。</td>
+</tr>
+<tr id="D05">
+<td>D05</td>
+<td><span class="tag wb">对标</span></td>
+<td>技能安装与调用</td>
+<td>Host</td>
+<td>安装、升级、重启、实际使用、卸载重装后显示安装两次、升级一次、使用一次，无法采集时明确提示。</td>
+</tr>
+<tr id="D06">
+<td>D06</td>
+<td><span class="tag wb">对标</span></td>
+<td>连接和调用</td>
+<td>Host</td>
+<td>一次授权、一次续期、两次实际调用，显示一次连接和两次调用。列表发现不计，MCP 不重复加总。</td>
+</tr>
+<tr id="D07">
+<td>D07</td>
+<td><span class="tag more">补充</span></td>
+<td>插件数据</td>
+<td>客户端</td>
+<td>插件有初始化和页面打开，无业务方法调用。三类事件分别显示。</td>
+</tr>
+<tr id="D08">
+<td>D08</td>
+<td><span class="tag wb">对标</span></td>
+<td>耗时与异常</td>
+<td>管理端</td>
+<td>并行工具节点能展开，整轮不加总并行耗时。非流式没有首 Token 样本，模型失败能定位原轮次。</td>
+</tr>
+<tr id="D09">
+<td>D09</td>
+<td><span class="tag wb">对标</span></td>
+<td>深度分布</td>
+<td>管理端</td>
+<td>调整两个阈值可重算。恰好达到阈值归高侧，四格成员互斥且合计为活跃人数。</td>
+</tr>
+<tr id="D10">
+<td>D10</td>
+<td><span class="tag wb">对标</span></td>
+<td>风险统计</td>
+<td>管理端</td>
+<td>同一动作三条命中只产生一个主事件。统计下钻到相同规则、执行结果和策略版本。</td>
+</tr>
+<tr id="D11">
+<td>D11</td>
+<td><span class="tag more">补充</span></td>
+<td>双来源可信度</td>
+<td>管理端</td>
+<td>网关和 Host 重复上报同一请求仅计一次。个人模型缺用量时保留请求和未知标记。</td>
+</tr>
+<tr id="D12">
+<td>D12</td>
+<td><span class="tag more">补充</span></td>
+<td>补传与切日</td>
+<td>测试</td>
+<td>终态先到、重复、隔日补传、跨午夜完成、时区边界均回到正确日期，不重复计数。</td>
+</tr>
+<tr id="D13">
+<td>D13</td>
+<td><span class="tag wb">对标</span></td>
+<td>导出和授权</td>
+<td>管理端</td>
+<td>条件、页内统计和导出一致。普通成员不能导出，管理员撤权后无法下载旧任务，导出不含敏感原文。</td>
+</tr>
+<tr id="D14">
+<td>D14</td>
+<td><span class="tag more">补充</span></td>
+<td>采集质量</td>
+<td>测试</td>
+<td>模拟积压、队列溢出和缺失事件，大盘显示数据覆盖与延迟，不能给出虚假全零。</td>
+</tr>
+<tr id="D15">
+<td>D15</td>
+<td><span class="tag more">补充</span></td>
+<td>保存与清理</td>
+<td>管理端</td>
+<td>到期明细与文件清理，保留期内审计可查。原文、密钥和路径不能流入日志、统计与导出。</td>
+</tr>
+</tbody>
+</table></div></article>
+<article id="M"><header><h1>M　模型管理</h1><a class="jump" href="#cases-M">筛选本章 12 项验收 →</a></header><div class="index"><a href="#M-1">从配置到员工使用</a><a href="#M-2">企业模型管理端</a><a href="#M-3">客户端选择器和个人模型</a><a href="#M-4">个人模型与企业权限组合</a><a href="#M-5">调用、密钥和失败处理</a><a href="#M-6">开发与验收</a></div>
+<p><strong><span class="tag fixed">已定</span></strong> 管理员可以设置企业模型，成员在客户端可以选择企业模型，也可以自己添加和使用个人模型。两种来源同时支持。无外网时个人模型可以是内网推理服务，或符合本机访问策略的本地服务。模型配置不随市场安装，不开放客户端自装模型适配插件的入口。</p>
+<h2 id="M-1"><span class="tag wb">WB</span>从配置到员工使用</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>功能与来源</th>
+<th>官方操作、规则和用户结果</th>
+<th><span class="tag more">补充</span>DSHM 取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134418" rel="noreferrer noopener" target="_blank">企业模型列表</a></td>
+<td>控制台 AI 资源管理 → 模型管理。看名称、模型 ID、特殊属性、内置或自定义、供应商、说明、可见范围、可见端、部署地址和启用。</td>
+<td>企业只显示自行配置的内网服务。客户端以“企业模型”和“我的模型”分组。腾讯的内置和企业自定义都属于管理侧来源，不能把企业自定义误作员工个人模型。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134418" rel="noreferrer noopener" target="_blank">新增与测试</a></td>
+<td>新增选供应商，“其他”支持标准 OpenAI 协议，配置名称、ID、鉴权方式与凭据、地址、图片、思考、输入输出上限。可测试，通过后保存并启用，成员端稍后选择使用。</td>
+<td>先验收内网 OpenAI 兼容文本、流式输出和工具调用。图片、思考按实测声明。每个连接配置有独立修订。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134418" rel="noreferrer noopener" target="_blank">维护和发布</a></td>
+<td>内置可改和启停，不可删。企业自建还可删除。停用后客户端隐藏或置灰。超级管理员可选择后续新增内置模型默认开或关，不追溯已有模型。</td>
+<td>无上游自动下发。新模型默认草稿，测试后明确发布。停用后保留历史，删除逻辑归档。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134418" rel="noreferrer noopener" target="_blank">顺序与默认</a></td>
+<td>进入排序模式，分组内拖动、置顶或上下移动，保存后生效。停用保留顺位，新模型排末尾。默认取排序最前的启用模型。</td>
+<td>企业组由管理员排序，个人组本人排序。有效范围内选择默认，保留本人上次明确的选择。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134418" rel="noreferrer noopener" target="_blank">策略与结果查询</a></td>
+<td>命名策略，选限定或屏蔽、模型、部门或成员。先可见且启用，再限定，再去掉屏蔽。限定对后续新增也有效。可按成员检查命中和最终结果。</td>
+<td>只用全员和账号。明确多条限定取交集是我们的约定。企业列表和个人模型权限分开，预览同时显示二者。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/134418" rel="noreferrer noopener" target="_blank">成员自定义模型</a></td>
+<td>企业可设置允许所有人添加（默认）、只允许名单、禁止名单、全部禁止。名单可选成员或部门。</td>
+<td>默认所有有效账号都能添加。保留按账号管控能力，区分“维护配置”和“使用已有”。这两个操作独立是补充设计。</td>
+</tr>
+<tr>
+<td><a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model" rel="noreferrer noopener" target="_blank">员工模型配置与选择</a></td>
+<td>设置中列表展示名称及供应商图标，弹窗增改删。对话选择器有自定义分组和快捷编辑。缺地址或密钥时置灰提示。帮助说明个人配置含密钥保存在本机 workbuddy/models.json。</td>
+<td>使用操作系统提供的凭据保护，不照搬普通文件存密钥。模型不可用时提示修复，不将个人配置提升为企业模型。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>证据边界。</strong> 官方成员策略写明“能否自行添加”，不能推导出禁用后一定清除旧配置、个人调用一定纳入企业账单或所有版本使用相同鉴权。以下路由、凭据位置、切换规则与统计约定均为本项目设计。</p>
+<h2 id="M-2"><span class="tag more">补充</span>企业模型管理端</h2>
+<p><strong>列表与状态。</strong> 搜索名称、ID、提供方，按草稿、已发布、停用、已归档及健康状态过滤。启用状态和服务健康独立。详情展示有效账号、最近测试人、时间与结果、最近错误、当前版本、修改历史、受影响任务。操作包括新增、编辑草稿、测试、发布、复制不含凭据的配置、排序、停用、恢复、归档、查询成员权限。</p>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>字段组</th>
+<th>必填与建议默认</th>
+<th>校验与说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标识</td>
+<td>稳定配置 ID、名称、上游模型 ID、提供方、协议、用途说明。</td>
+<td>上游 ID 原样匹配，不能做唯一主键。同一个 ID 可出现在不同服务。企业内显示名建议唯一。</td>
+</tr>
+<tr>
+<td>地址</td>
+<td>内网服务根地址、协议适配器、可选企业证书链、连接和总超时。</td>
+<td>路径标准化，明确是否包含 /v1，显示最终请求路径预览。禁止 URL 内嵌凭据、任意重定向及未经批准的目的地址。</td>
+</tr>
+<tr>
+<td>鉴权</td>
+<td>首批 API Key，若内网服务无鉴权需管理员明确批准并限制访问源。</td>
+<td>仅写入、替换、清除。查看只返回是否配置和最近轮换，不提供原值。AK/SK 等需独立适配验证后支持。</td>
+</tr>
+<tr>
+<td>能力</td>
+<td>文本、流式、工具调用、结构化输出、图片、思考、上下文上限、最大输出、可调参数范围。</td>
+<td>区分声明、实测通过、未测、不支持。正整数且最大输出不超过上下文。工具任务需工具能力，文件图片需相应输入能力。</td>
+</tr>
+<tr>
+<td>分发</td>
+<td>账号范围、顺序、关联限定与屏蔽、版本、启停、生效说明。</td>
+<td>保存草稿不影响旧版本。发布预览列出新增、失去、没有企业模型的成员，允许仅使用个人模型的账号存在。</td>
+</tr>
+<tr>
+<td>可用性</td>
+<td>最近探测、错误类别、耗时、凭据版本、连续失败数。</td>
+<td>慢、限流、服务不可达、鉴权失效分开显示。健康异常不能自行改授权、改地址或把流量发往其他服务。</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>填表后由<strong>真正发请求的一侧</strong>执行测试。企业由管理端测，个人由本机测。依次检查目标准入、网络与证书、认证、模型 ID、最小合成对话及选中的能力。禁止携带当前会话、真实文件或用户历史。测试单独标记。</li>
+<li>支持保存未完成草稿。地址、凭据、协议和模型 ID 改动使测试失效，重新测试通过才发布。只改排序或说明不需要再次推理。更新失败旧配置继续使用，旧凭据已撤销时明确不可用。</li>
+<li>发布后按账号生成只含配置 ID、名称、能力、说明、顺序、修订号的客户端目录。客户端不能提交自选企业代理地址、任意请求头或任意上游模型 ID 来改路由。</li>
+<li>停用立即拒绝新请求，尽力取消进行中请求，历史会话仍标注当时模型。恢复须重验健康及授权。归档保留关联统计和审计，清除不再使用的凭据。</li>
+</ol>
+<h2 id="M-3"><span class="tag more">补充</span>客户端选择器和个人模型</h2>
+<div class="wide" tabindex="0"><table class="cols2">
+<thead>
+<tr>
+<th>场景</th>
+<th>界面与处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初次使用</td>
+<td>登录成功拉取可见企业模型，选择首个可用企业项。无企业项则显示“添加我的模型”或可用个人项。均无时仍可登录、维护地址和设置，输入区给出原因。</td>
+</tr>
+<tr>
+<td>配置本人模型</td>
+<td>设置 → 模型 → 我的模型 → 添加。名称、协议、上游模型 ID、服务地址、凭据、上下文、输出、流式和工具能力。可保存草稿、测试、启用、编辑、删除。测试拒绝时显示目标类别、原因和管理员联系提示。</td>
+</tr>
+<tr>
+<td>选择</td>
+<td>在输入框模型选择器分组显示来源、名称、是否支持工具和图片、异常原因、配置入口。两组同名不合并。已选标识使用企业实例、账号、来源和配置 ID，不按名称恢复。</td>
+</tr>
+<tr>
+<td>下次使用</td>
+<td>新会话优先上次明确选择且仍可用的配置，再取首个可用企业项。原选择已失效时给出提示。无企业项且仅有个人项时明确选择后才发送。已有会话保留来源与配置版本。</td>
+</tr>
+<tr>
+<td>更换已有会话模型</td>
+<td>显示将发送的历史文本、附件类别和上下文范围。跨来源或部署目标变化时，选择开启空白会话、批准发送许可范围内的历史、取消。策略不允许的数据不能勾回。重新做敏感检查。</td>
+</tr>
+<tr>
+<td>能力不匹配</td>
+<td>纯对话模型可正常聊天。缺工具能力时禁用依赖工具的模式并解释，超限提示裁剪、减少附件或新开会话，禁用不支持的思考和图片操作。不静默丢弃内容。</td>
+</tr>
+<tr>
+<td>使用中变更</td>
+<td>普通选择下一轮生效。被撤权、模型删除、网络目标变更时下一次请求前阻断，作废旧审批。工具循环、摘要、标题生成、子任务和自动化同样处理。无交互时暂停，不能自动跨来源重试。</td>
+</tr>
+<tr>
+<td>删除与换人</td>
+<td>删除个人配置需列出受影响会话，并删除本机对应凭据。历史保留模型来源标签。退出后凭据不可读取，换账号或换企业使用独立命名空间。停用个人模型不自动销毁配置。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="M-4">个人模型与企业权限组合</h3>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>维护权限</th>
+<th>使用权限</th>
+<th>客户端行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>允许</td>
+<td>允许</td>
+<td>默认。可新增、修改、测试和使用符合内网策略的个人模型。</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>允许</td>
+<td>既有已授权配置可继续使用。禁止新建、改地址、修改密钥和导入。允许本人删除。需要轮换密钥时提示管理员。</td>
+</tr>
+<tr>
+<td>允许</td>
+<td>禁止</td>
+<td>可保存本机草稿，不可测试发送和推理。发布策略时提示该组合的影响。</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>禁止</td>
+<td>选择器不可用，仍允许查看禁用原因和清理本人配置。不会注销有效账号。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>边界案例。</strong> 甲可用企业 A、B，命中限定 A、B 和屏蔽 B，最终只有 A。新增 C 不在限定内。个人开关仍为允许时，甲可以添加符合网络规则的个人模型。若管理员要禁止访问 B 所对应的真实服务，需同时在网络和服务凭据层限制该目标。仅屏蔽一个企业展示项不能控制另一个独立凭据可访问的服务。管理端在发布时应提示这种区别。</p>
+<h3 id="M-5"><span class="tag more">补充</span>调用、密钥和失败处理</h3>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>路由</th>
+<th>执行边界</th>
+<th>上报</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>企业</td>
+<td>DSH Host 先检查身份、内容和工具权限，向管理端发送配置 ID 与授权请求。网关复验范围、版本和目标后注入服务凭据，流式返回。密钥仅在服务端受保护存储。</td>
+<td>网关提供权威用量，Host 补充用户体验，按 attemptId 合并。管理端可接触推理内容，默认不存原文。</td>
+</tr>
+<tr>
+<td>个人</td>
+<td>DSH Host 校验企业租约、使用权限、目标和内容，从 macOS 钥匙串或 Windows 凭据保护中按当前账号取密钥，直接到允许的内网服务。登录端界面不回读密钥。</td>
+<td>按 D 模块上报结果和可得用量，不上报密钥、服务地址、个人配置名称和对话内容。管理端无法独立核实上游账单。</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>内网服务须落在部署时配置的模型服务网段或域名与端口范围。成员可在范围内自行添加，无需每个模型预先由管理员创建。可单独开放本机推理端口。内网并不代表可以访问任意系统服务。解析、实际连接和跳转均检查目标，测试与真实请求共用规则。安全依据见<a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" rel="noreferrer noopener" target="_blank">OWASP 服务端请求防护建议</a>。</li>
+<li>超时、限流、证书不受信、地址不允许、密钥无效、模型不存在、能力不足、上下文超限、授权已撤销、策略过期分别返回可执行的修复提示。密钥、上游原始异常体不进入通知、日志、导出和崩溃包。流式中断时保留已接收内容并标注不完整，不自动重复有副作用的动作。</li>
+<li>管理端 <code>enterprise_models、model_revisions、model_grants、credential_refs、personal_model_rules</code>。<code>/admin/models</code> 支持测试、排序、发布、停用及按成员预览。<code>GET /models</code> 只返可用目录和个人权限。<code>POST /inference</code> 绑定轮次、尝试、模型配置及修订。个人配置维护、测试和删除走本机受控接口。</li>
+<li><strong><span class="tag dsh">DSH</span></strong> <a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/client/ui-settings-models/README.zh.md" rel="noreferrer noopener" target="_blank">原模型设置</a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/llm/llm-pi-ai/README.zh.md" rel="noreferrer noopener" target="_blank">推理路由</a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/credentials/credentials-local/README.zh.md" rel="noreferrer noopener" target="_blank">本机凭据</a>是接入点。样例仅关掉了默认密钥引导。需验证默认 provider、环境变量、.env、旧配置和原始设置能否独立触发请求。企业包中收敛为受控路由。若上游缺少覆盖所有调用的钩子，需要定制 Host 装配或最小上游改动。</li>
+</ul>
+<h2 id="M-6"><span class="tag more">补充</span>开发与验收</h2>
+<div class="wide" tabindex="0"><table class="items">
+<thead>
+<tr>
+<th>编号</th>
+<th>需求来源</th>
+<th>功能</th>
+<th>牵头</th>
+<th>验收场景与预期</th>
+</tr>
+</thead>
+<tbody>
+<tr id="M01">
+<td>M01</td>
+<td><span class="tag fixed">已定</span></td>
+<td>企业新增与选择</td>
+<td>管理端</td>
+<td>创建内网模型并测试、授权、发布。甲可选并流式对话，未授权乙看不到且不能直接调用。</td>
+</tr>
+<tr id="M02">
+<td>M02</td>
+<td><span class="tag fixed">已定</span></td>
+<td>本人添加与调用</td>
+<td>客户端</td>
+<td>无企业模型时甲可以添加合规个人端点，测试并完成真实对话，重启后保留，同机乙不可见。</td>
+</tr>
+<tr id="M03">
+<td>M03</td>
+<td><span class="tag wb">对标</span></td>
+<td>排序和生效范围</td>
+<td>管理端</td>
+<td>模型置顶、停用、恢复后顺序正确。按甲查询可见和不可用原因，屏蔽高于限定。</td>
+</tr>
+<tr id="M04">
+<td>M04</td>
+<td><span class="tag wb">对标</span></td>
+<td>成员添加权限</td>
+<td>管理端</td>
+<td>全员、限定名单、屏蔽名单、全禁逐项验证，客户端生效。既有配置按使用权限独立校验。</td>
+</tr>
+<tr id="M05">
+<td>M05</td>
+<td><span class="tag more">补充</span></td>
+<td>同名和切换</td>
+<td>客户端</td>
+<td>两个同名同 ID 模型可区分。企业转个人时取消确认，个人服务未收到历史。</td>
+</tr>
+<tr id="M06">
+<td>M06</td>
+<td><span class="tag more">补充</span></td>
+<td>口令隔离与轮换</td>
+<td>Host</td>
+<td>企业密钥仅由管理端发给对应上游，客户端拿不到。个人密钥仅由本机发给对应服务。更换凭据后旧值不再使用，日志和错误提示无密钥。</td>
+</tr>
+<tr id="M07">
+<td>M07</td>
+<td><span class="tag more">补充</span></td>
+<td>服务目标约束</td>
+<td>Host</td>
+<td>允许的内网模型可以直连，未知目标及不允许的跳转失败。测试与正式请求判定相同。</td>
+</tr>
+<tr id="M08">
+<td>M08</td>
+<td><span class="tag wb">对标</span></td>
+<td>能力与提示</td>
+<td>客户端</td>
+<td>文本模型能对话，不能发图片或使用工具。配置不全置灰并能跳转修复。</td>
+</tr>
+<tr id="M09">
+<td>M09</td>
+<td><span class="tag more">补充</span></td>
+<td>任务中撤权</td>
+<td>Host</td>
+<td>工具循环中停用企业模型或禁用个人使用，下一次调用阻断。无跨来源替换，无后台自动发送。</td>
+</tr>
+<tr id="M10">
+<td>M10</td>
+<td><span class="tag more">补充</span></td>
+<td>用量与重试</td>
+<td>管理端</td>
+<td>真实请求和测试分开。网关、个人来源能对账，缺 Token 不写零，网络中断不重复执行业务。</td>
+</tr>
+<tr id="M11">
+<td>M11</td>
+<td><span class="tag more">补充</span></td>
+<td>路由覆盖</td>
+<td>测试</td>
+<td>对话、标题、摘要、子任务和默认 provider 逐条核对目标。空企业目录不使旧环境变量自动生效。</td>
+</tr>
+<tr id="M12">
+<td>M12</td>
+<td><span class="tag more">补充</span></td>
+<td>配置修订</td>
+<td>管理端</td>
+<td>新地址测试失败不影响在用版本。成功发布后旧会话须重验，改部署目标提示历史流向。</td>
+</tr>
+</tbody>
+</table></div></article>
+<article id="E"><header><h1>E　企业设置</h1><a class="jump" href="#cases-E">筛选本章 12 项验收 →</a></header><div class="index"><a href="#E-1">可定制范围</a><a href="#E-2">管理端页面和发布流程</a><a href="#E-3">首批可配置对象清单</a><a href="#E-4">显示规则与真正的授权</a><a href="#E-5">可行性与实现顺序</a><a href="#E-6">开发与验收</a></div>
+<p><strong><span class="tag fixed">已定</span></strong> 管理员能配置客户端 Logo，并控制一部分页面、元素和按钮权限。首批需要逐项约定可配置对象、操作入口、生效时机和验证方式。业务配置由管理端下发，企业插件负责渲染，Host 与管理端执行授权。</p>
+<h2 id="E-1"><span class="tag wb">WB</span>可定制范围</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>功能与来源</th>
+<th>对方如何操作和生效</th>
+<th><span class="tag more">补充</span>我们的范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/140228" rel="noreferrer noopener" target="_blank">品牌定制和打包</a>、<a href="https://cloud.tencent.com/document/product/1831/140223" rel="noreferrer noopener" target="_blank">客户端下载</a></td>
+<td>品牌定制信息通过编辑抽屉修改，保存后重新打包生效。不同客户端、系统平台分别展示版本与打包状态。私有化环境在线打包仅支持部分 IDE 插件，其他客户端按交付指引手动上传。</td>
+<td>登录页、侧栏图标和名称可随配置刷新。macOS 应用图标、Windows 安装图标等走构建、签名和升级。无需为换侧栏图标重发 DMG。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/139908" rel="noreferrer noopener" target="_blank">内置导航与子菜单</a></td>
+<td>控制台按左侧导航配置，内置项可启停、设中英文名和图标，一级菜单可排序，不能移除。停用的项沉底。菜单图标支持 PNG、JPG、SVG，建议正方形，单个不超过 200KB。</td>
+<td>使用客户端注册的菜单树。默认中文，允许改名、图标、排序、隐藏、恢复默认。保护地址和退出入口。菜单图标限制不能直接套作腾讯品牌 Logo 限制。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/139908" rel="noreferrer noopener" target="_blank">自建导航</a></td>
+<td>可通过 HTTPS iframe 嵌入自有系统，编辑、删除或关联自建应用免登。需要目标应用允许嵌入并适配认证。</td>
+<td>首批采用已注册本地页面和设置子页。任意远程页面、单点登录与网页嵌入另评，避免给内网页面桌面权限。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/139908" rel="noreferrer noopener" target="_blank">预览和发布</a></td>
+<td>在客户端预览中核对效果，保存草稿不改变客户端。发布后下次进入读取，菜单调整无需重新打包。</td>
+<td>预览增加指定账号、系统、客户端版本、深浅主题和侧栏折叠。发布带修订与回执，撤权优先生效。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/139908" rel="noreferrer noopener" target="_blank">新建对话与运营位</a></td>
+<td>主标题、副标题、固定风险提示后追加的说明分别限 30、50、200 字符。副标题默认关，固定提示不可关。文档说明对话页发布后即时生效。胶囊归属单个工作模式，可联动模板、专家和技能。左下角轮播可设展示时间。</td>
+<td>首批提供欢迎语、企业须知、固定风险提示、受控快捷模板和展示开关。模板只填入输入框。运营轮播、专家体系暂不引入。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/139909" rel="noreferrer noopener" target="_blank">默认落地页</a></td>
+<td>选对象和菜单或应用，优先级为正整数，小者优先。目标无权或未启用，顺次尝试下一条。均不可用回新建对话。支持按成员查询。</td>
+<td>用账号与已注册页面替代部门和 Buddy 应用。命中详情展示跳过原因。新对话也被禁用时提供安全首页。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/140758" rel="noreferrer noopener" target="_blank">客户端功能管理</a></td>
+<td>电脑操控和浏览器操控可对所有人开放、限定名单、屏蔽名单、全部关闭。文档给出的默认是全部关闭，撤权影响已安装授权的能力。</td>
+<td>对涉及数据和执行的操作分别注册权限。未完成安全验证前，两项保持关闭，不因客户端存在入口就允许执行。</td>
+</tr>
+<tr>
+<td><a href="https://cloud.tencent.com/document/product/1831/139910" rel="noreferrer noopener" target="_blank">分享控制</a>、<a href="https://cloud.tencent.com/document/product/1831/140225" rel="noreferrer noopener" target="_blank">助理渠道</a></td>
+<td>企业可针对特定分享或接入渠道配置开关。</td>
+<td>默认关闭公网分享和第三方外联引导。没有引入的业务模块不展示空开关。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>公开证据没有覆盖任意 DSH 页面、DOM 元素或任意按钮的远程授权。</strong> 下面的控件清单、权限键、默认值与热更新均是 DSHM 设计。已有样例只能证明列出的插槽路径可行。</p>
+<h2 id="E-2"><span class="tag more">补充</span>管理端页面和发布流程</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>页签</th>
+<th>管理员能做什么</th>
+<th>校验及生效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>企业品牌</td>
+<td>显示名、浅色与深色方形 Logo、登录页横版标记、折叠小图标、欢迎语、企业须知，预览和恢复各项默认值。</td>
+<td>动态图建议 PNG，方形 256×256、横版 640×160，单图上限 512 KB。校验文件真实类型、长宽和总像素，重编码后按内容版本保存。缺图使用内置图。</td>
+</tr>
+<tr>
+<td>页面与导航</td>
+<td>树形列出页面、是否内置、是否受保护、名称、图标、顺序、可见性、可访问性、命中人数及最低版本。</td>
+<td>拖动只影响同级。隐藏导航时明确提示页面仍可被其他入口访问。关闭页面访问时深链也关闭。新页面来自已安装可信组件。</td>
+</tr>
+<tr>
+<td>页面元素</td>
+<td>展开页面选择欢迎语、模板区、提示、状态卡、入口、操作按钮，右侧看对应组件和能力说明。</td>
+<td>可隐藏、显示、只读或置灰的状态由组件声明。系统警示不能删。文字按纯文本渲染，拒绝脚本、样式和任意事件绑定。</td>
+</tr>
+<tr>
+<td>功能权限</td>
+<td>按选定对象配置允许、拒绝、沿用。批量选择账号，显示依赖、关联入口、是否需要服务端授权、是否涉及安全策略。</td>
+<td>对安装、调用、个人模型、文件操作等列出全部执行入口。冲突时拒绝优先。不能在这里扩大资源授权或放宽安全底线。</td>
+</tr>
+<tr>
+<td>默认落地页</td>
+<td>新增、改、删、启停，填写正整数优先级、全员或账号、目标页面，按人模拟。</td>
+<td>禁止重复顺位。目标关闭、无权、版本不支持或未安装时跳过。仅登录或新开工作台生效，更新不强跳正在编辑的页面。</td>
+</tr>
+<tr>
+<td>预览与发布</td>
+<td>左侧选择账号、系统、客户端版本和外观，右侧预览登录页、展开与收起侧栏、主页面和设置。展示草稿差异、受影响数、旧版本缺项、操作说明。</td>
+<td>发布需确认，先校验必需入口。按账号试点后可全员，查看设备回执。历史版本回滚生成新版本，重新校验当前安全与资源权限。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>登录前。</strong> 首次启动显示安装包默认名称和图标。选定并验证管理端身份后，可取该企业的公开品牌资源。展示实际服务地址与标识，避免纯 Logo 造成误认。只有登录后才加载账号专属权限。切换地址先卸载旧品牌、菜单与账号配置，失败显示通用页。禁止外部图片链接。</p>
+<p><strong>系统图标。</strong> 若希望安装前、Finder、程序列表、任务栏、卸载程序的身份一起变化，需要在构建流水线配置应用图标、产品名称、包标识和签名。先保持安装标识和数据目录稳定，验证原位升级。控制台将这类变更标为“需要更新安装包”，避免显示成已在线生效。</p>
+<h2 id="E-3"><span class="tag more">补充</span>首批可配置对象清单</h2>
+<p>下表是待实现的功能标识。每项在客户端注册支持的平台、最低版本、所属页面、允许状态、默认策略、对应执行能力及负责组件。相同能力在菜单、按钮、快捷键、对话和后台调用共用判定。</p>
+<div class="wide" tabindex="0"><table class="cols4">
+<thead>
+<tr>
+<th>页面或元素</th>
+<th>示例标识</th>
+<th>建议初始状态</th>
+<th>语义和执行约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>登录、当前企业、修复服务地址</td>
+<td><code>account.signIn / service.manage</code></td>
+<td>必备</td>
+<td>可换 Logo 与说明，不能锁死登录、地址维护与错误恢复。变更企业仍需重新验证。</td>
+</tr>
+<tr>
+<td>退出、策略状态、关于与诊断</td>
+<td><code>account.signOut / policy.status</code></td>
+<td>必备</td>
+<td>可查看当前身份、服务、策略版本、支持状态，退出和查看拒绝原因始终可达。</td>
+</tr>
+<tr>
+<td>新建对话页、历史页</td>
+<td><code>page.chat / page.history</code></td>
+<td>开</td>
+<td>页面访问和历史列表显示可分设，禁止历史页时不可深链访问。历史仍按账号隔离。</td>
+</tr>
+<tr>
+<td>企业市场、已安装页</td>
+<td><code>page.market / page.installed</code></td>
+<td>开</td>
+<td>控制页面访问。隐藏侧栏不会停止已授权工具。若需禁用工具，必须撤销运行权限。</td>
+</tr>
+<tr>
+<td>企业设置及模型设置子页</td>
+<td><code>page.enterprise / page.models</code></td>
+<td>开</td>
+<td>可控扩展设置项，保留独立的身份和地址路径。既有选项按可编辑权限展示。</td>
+</tr>
+<tr>
+<td>品牌、欢迎语、模板和企业公告</td>
+<td><code>ui.brand / ui.welcome / ui.templates</code></td>
+<td>品牌开，其他按配置</td>
+<td>模板只填文本、需要用户发送。引用未授权技能的模板隐藏或说明缺项。</td>
+</tr>
+<tr>
+<td>安全说明、审批提示、来源标识</td>
+<td><code>ui.safety / ui.modelSource</code></td>
+<td>受保护</td>
+<td>可追加企业说明，不能隐藏真实模型来源、风险等级、不可恢复提示和审批对象。</td>
+</tr>
+<tr>
+<td>安装、更新和卸载</td>
+<td><code>resource.install / update / uninstall</code></td>
+<td>允许获授权项</td>
+<td>三者独立。安装关闭时对话和直接请求同样拒绝。核心插件无卸载入口。管理员强制撤销不受本人卸载限制。</td>
+</tr>
+<tr>
+<td>使用技能</td>
+<td><code>skill.run</code></td>
+<td>按资源范围</td>
+<td>从候选和自动选取中去除受限技能，已有任务下次加载重验。</td>
+</tr>
+<tr>
+<td>连接、断开与调用</td>
+<td><code>connector.connect / invoke</code></td>
+<td>按授权</td>
+<td>连接和调用分别判定，断开和清理本人授权保持可用。写操作还要通过安全规则。</td>
+</tr>
+<tr>
+<td>插件激活与业务动作</td>
+<td><code>plugin.activate / plugin.action</code></td>
+<td>按制品权限</td>
+<td>停用后移除界面和方法，不能只移除导航。核心插件不受普通插件开关控制。</td>
+</tr>
+<tr>
+<td>企业模型切换</td>
+<td><code>model.enterprise.select</code></td>
+<td>允许</td>
+<td>仅在可用列表中切换。关闭选择器不代表禁用已选模型。执行仍校验模型授权。</td>
+</tr>
+<tr>
+<td>我的模型维护、使用</td>
+<td><code>model.personal.manage / use</code></td>
+<td>两者均允许</td>
+<td>与 M 模块共用一份策略，不重复存两套开关。禁止维护时允许清理，禁止使用时阻止测试和推理。</td>
+</tr>
+<tr>
+<td>附件、工作区写操作</td>
+<td><code>chat.attach / workspace.write</code></td>
+<td>附件按策略，写入需授权</td>
+<td>拖放、粘贴、文件选择和工具写入按适用能力校验。启用按钮仍受文件和敏感内容检测。</td>
+</tr>
+<tr>
+<td>命令、电脑、浏览器、公网分享</td>
+<td><code>shell.exec / computer.control / browser.control / share.public</code></td>
+<td>关闭</td>
+<td>对未实现或未验证能力显示原因。纯内网版本不提供开启公网分享的选项。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="E-4"><span class="tag more">补充</span>显示规则与真正的授权</h3>
+<ol>
+<li>客户端注册表定义可配范围。基础布局全员一份，指定账号可覆盖视觉属性。多个覆盖冲突在发布前提示修正。功能默认值再受全员和指定账号的拒绝约束，显式拒绝优先。不可配置的保护项不能被覆盖。</li>
+<li>视觉隐藏只移除指定位置。页面级拒绝阻止路由，操作级拒绝由执行点落实。发现被拒绝的操作，UI 默认置灰显示原因，管理员可选隐藏。不支持的能力不得仅由下发字符串开启。</li>
+<li>运行时依据“身份有效、功能允许、资源获权、安全通过”共同决定。原生入口、企业插件、命令面板、直接接口、定时任务使用同一能力键。打开页面后发生撤权应即时刷新，未提交内容保留，提交时必须重验。</li>
+<li>预览例子。甲隐藏市场导航但保留访问和调用，可由已安装页正常使用技能。乙可看市场但无安装权，按钮置灰，聊天请求安装也失败。丙可进入模型页且能配置个人模型，但目标不在许可网段时测试和实际调用同样拒绝。</li>
+<li>老版本不认识新增视觉项时忽略并回执。不认识必需的执行限制时禁用相应能力，无法隔离则进入仅修复模式，提示升级。回滚只还原可恢复配置，不能重新授予已撤销账号或制品权限。</li>
+</ol>
+<h3 id="E-5"><span class="tag dsh">DSH</span>可行性与实现顺序</h3>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>落点</th>
+<th>证据</th>
+<th>正式版仍需做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>品牌</td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/client/ui-sidebar/README.zh.md" rel="noreferrer noopener" target="_blank">侧栏</a>与<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/client/ui-slots/README.zh.md" rel="noreferrer noopener" target="_blank">插槽</a>提供 <code>sidebar.brand.mark</code>、<code>sidebar.brand.name</code>。隔离样例验证过图标及名称。</td>
+<td>处理原品牌组件冲突、深浅色、折叠、启动闪烁、失联回退。当前 DMG 没有集成动态 Logo。</td>
+</tr>
+<tr>
+<td>页面和菜单</td>
+<td><code>sidebar.panellist</code> 和 <code>main</code> 已用于企业市场样例。</td>
+<td>企业页面可自主控制。原生页面若无拦截点，应调整内置组件装配或补充路由检查。</td>
+</tr>
+<tr>
+<td>设置</td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/client/ui-settings/README.zh.md" rel="noreferrer noopener" target="_blank">设置插件</a>与样例覆盖 <code>settings.section</code>、<code>settings.section.icon</code>、<code>settings.general.group.display.item</code>。</td>
+<td>先扩展企业分类、子页和既有选项。模型相关原生入口统一走 M。</td>
+</tr>
+<tr>
+<td>整页替换</td>
+<td>隔离样例可用 <code>sidebar.settings</code> 提供新入口。</td>
+<td>要逐项回归设置搜索、快捷键、深链、原模型编辑和其他插件注册。无法完全接管时保留原设置壳与受控子页。</td>
+</tr>
+<tr>
+<td>细粒度按钮</td>
+<td>企业自建按钮在自身组件内可控制。无证据说明所有原生按钮都有独立插槽。</td>
+<td>按支持清单验证，缺少能力时替换对应组件或补最小上游接口。不要用 CSS 隐藏替代授权。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><span class="tag more">补充</span>数据与接口。</strong> <code>brand_assets、ui_revisions、ui_components、feature_rules、landing_rules、device_acks</code>。<code>GET /service-info</code> 返回公开品牌摘要。<code>GET /me/config</code> 获取有效配置，<code>POST /admin/ui/preview</code> 按指定账号及版本返回展示、权限、命中与回退原因。<code>/admin/ui</code> 下提供草稿、校验、发布、回退。按组件登记能力支持，不接收脚本和任意 HTML。</p>
+<h2 id="E-6"><span class="tag more">补充</span>开发与验收</h2>
+<div class="wide" tabindex="0"><table class="items">
+<thead>
+<tr>
+<th>编号</th>
+<th>需求来源</th>
+<th>功能</th>
+<th>牵头</th>
+<th>验收场景与预期</th>
+</tr>
+</thead>
+<tbody>
+<tr id="E01">
+<td>E01</td>
+<td><span class="tag fixed">已定</span></td>
+<td>动态 Logo</td>
+<td>客户端</td>
+<td>发布品牌后登录、侧栏展开与折叠、深浅主题正确。损坏图片显示默认项，切换企业不串图。</td>
+</tr>
+<tr id="E02">
+<td>E02</td>
+<td><span class="tag more">补充</span></td>
+<td>安装包品牌</td>
+<td>桌面端</td>
+<td>控制台明确列出需要重新打包的位置。动态刷新不改包签名和安装目录，系统图标随签名版升级验收。</td>
+</tr>
+<tr id="E03">
+<td>E03</td>
+<td><span class="tag wb">对标</span></td>
+<td>内置菜单</td>
+<td>客户端</td>
+<td>改名、图标、启停、排序和恢复默认后符合预览，保护项不可删。</td>
+</tr>
+<tr id="E04">
+<td>E04</td>
+<td><span class="tag wb">对标</span></td>
+<td>首页及模板</td>
+<td>客户端</td>
+<td>欢迎语和企业提示发布后可见，固定安全提示保留。点击模板不自动发送，未授权技能不会激活。</td>
+</tr>
+<tr id="E05">
+<td>E05</td>
+<td><span class="tag wb">对标</span></td>
+<td>落地页规则</td>
+<td>管理端</td>
+<td>同人命中 1、2 两条，1 无权则选 2，全部不可用时仍可进入安全首页维护地址。</td>
+</tr>
+<tr id="E06">
+<td>E06</td>
+<td><span class="tag fixed">已定</span></td>
+<td>页面与元素</td>
+<td>客户端</td>
+<td>对甲隐藏某入口、乙禁止页面，甲可由其他授权路径访问，乙深链也不能进入。</td>
+</tr>
+<tr id="E07">
+<td>E07</td>
+<td><span class="tag fixed">已定</span></td>
+<td>按钮和方法授权</td>
+<td>Host</td>
+<td>禁止安装后按钮、对话、快捷入口和直接请求均失败。已获权的运行行为按独立规则处理。</td>
+</tr>
+<tr id="E08">
+<td>E08</td>
+<td><span class="tag more">补充</span></td>
+<td>共用个人模型权限</td>
+<td>管理端</td>
+<td>修改企业设置后模型策略页读取同一个生效值。没有互相矛盾的两套开关。</td>
+</tr>
+<tr id="E09">
+<td>E09</td>
+<td><span class="tag more">补充</span></td>
+<td>保护操作</td>
+<td>测试</td>
+<td>错误配置无法移除服务修复、退出、风险确认和模型来源。无法用界面权限覆盖安全禁令。</td>
+</tr>
+<tr id="E10">
+<td>E10</td>
+<td><span class="tag wb">对标</span></td>
+<td>预览发布</td>
+<td>管理端</td>
+<td>草稿不影响终端，指定账号预览结果和客户端相同。发布记录差异、版本和设备回执。</td>
+</tr>
+<tr id="E11">
+<td>E11</td>
+<td><span class="tag more">补充</span></td>
+<td>客户端兼容</td>
+<td>桌面端</td>
+<td>老版本忽略未知装饰并报告，不支持必需安全控制时拒绝相应能力，无法隔离则提示升级。</td>
+</tr>
+<tr id="E12">
+<td>E12</td>
+<td><span class="tag more">补充</span></td>
+<td>回滚和撤权</td>
+<td>测试</td>
+<td>发布后撤销某工具再回滚界面，布局恢复，工具不复活。已打开弹窗再次提交时校验最新授权。</td>
+</tr>
+</tbody>
+</table></div></article>
+<article id="U"><header><h1>U　安装与更新</h1><a class="jump" href="#cases-U">筛选本章 12 项验收 →</a></header><div class="index"><a href="#U-1">从构建到使用</a><a href="#U-2">三个版本怎样协作</a><a href="#U-3">管理员安装、升级和重装</a><a href="#U-4">服务端首页下载</a><a href="#U-5">客户端每次启动检查</a><a href="#U-6">接口与部署约定</a><a href="#U-7">开发与验收</a></div>
+<p><strong><span class="tag fixed">已定</span></strong> 客户端包、服务端包、整体安装包分别构建、分别管理版本。管理员只需取得整体安装包。普通用户访问管理端首页获取客户端，之后可在内网在线更新，也可以下载最新版覆盖安装。本章作为首批交付要求单独验收。</p>
+<h2 id="U-1"><span class="tag fixed">已定</span>从构建到使用</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>阶段</th>
+<th>谁来做</th>
+<th>交付结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 客户端打包</td>
+<td>客户端开发团队</td>
+<td>生成各支持平台的全新安装、覆盖安装和在线更新所需文件。客户端始终自带 DSH 和企业插件。</td>
+</tr>
+<tr>
+<td>2 服务端打包</td>
+<td>服务端开发团队</td>
+<td>生成包含管理控制台、下载首页、API 和离线依赖的服务端包。</td>
+</tr>
+<tr>
+<td>3 整体打包</td>
+<td>发布团队</td>
+<td>选定已验证的服务端和客户端产物，一起封装为管理员使用的整体安装包，记录各自版本。</td>
+</tr>
+<tr>
+<td>4 管理员部署</td>
+<td>客户管理员</td>
+<td>在内网服务器一次安装整体包，启动服务端，同时上架各平台客户端。之后用新版整体包升级或重新安装。</td>
+</tr>
+<tr>
+<td>5 员工安装</td>
+<td>普通用户</td>
+<td>从服务端首页下载对应平台的客户端，安装后双击进入独立窗口。</td>
+</tr>
+<tr>
+<td>6 员工更新</td>
+<td>普通用户</td>
+<td>每次启动向当前服务端检查更新。有新版则提示，允许在线更新或从首页下载覆盖安装。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>发布与安装的区别。</strong> 管理员升级后，首页和版本检查接口开始提供新版。已安装的终端仍运行原版本，直到用户完成更新。端侧的技能、连接器和市场插件继续按各自的版本管理。</p>
+<h2 id="U-2"><span class="tag more">补充</span>三个版本怎样协作</h2>
+<p>每类包使用自己的版本号。整体包通过发布清单固定服务端、客户端和支持的平台。构建期间不使用会随时间变化的“最新”引用。此处数字仅用于演示，实际发布版本尚未确定。</p>
+<div class="wide" tabindex="0"><table class="cols5">
+<thead>
+<tr>
+<th>发布情形</th>
+<th>整体包版本</th>
+<th>服务端版本</th>
+<th>客户端版本</th>
+<th>仍运行 1.8.0 的员工看到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初次交付</td>
+<td>3.0.0</td>
+<td>2.4.0</td>
+<td>1.8.0</td>
+<td>已是当前版本。</td>
+</tr>
+<tr>
+<td>只修服务端</td>
+<td>3.0.1</td>
+<td>2.4.1</td>
+<td>1.8.0</td>
+<td>无客户端更新提示。</td>
+</tr>
+<tr>
+<td>只修客户端</td>
+<td>3.0.2</td>
+<td>2.4.1</td>
+<td>1.8.1</td>
+<td>提示从 1.8.0 更新到 1.8.1。</td>
+</tr>
+<tr>
+<td>仅修整体安装流程</td>
+<td>3.0.3</td>
+<td>2.4.1</td>
+<td>1.8.1</td>
+<td>仍可更新到 1.8.1，已升级员工无提示。</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>组件文件变更时递增对应组件版本。整体包内容或组合发生变化，递增整体包版本。相同版本、平台、架构和用途不能对应两份不同文件。</li>
+<li>组件未变时直接复用已验证产物，整体组装不重新编译两端。发布记录关联整体包版本、组件版本、平台架构、文件标识、用途、大小、摘要、签名信息、最低兼容版本、发布时间及变更说明。</li>
+<li>以实际安装的客户端版本和当前可信服务端发布的适用客户端版本比较。按版本各段数值比较，例如 1.10.0 高于 1.9.0。客户端已更新到更高版本时不自动降级。</li>
+<li>macOS 和 Windows 是同一客户端包的不同平台产物。若平台在线更新和手动安装需要不同文件，二者必须指向同一客户端版本。安装包和更新包均随整体包进入内网。</li>
+<li>管理员在安装预览与系统信息中可见整体版本、服务端版本、各平台已发布版本及最近发布结果。客户端的“关于”显示本机版本、当前服务地址和最近一次检查结果。</li>
+</ul>
+<h2 id="U-3"><span class="tag more">补充</span>管理员安装、升级和重装</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>操作</th>
+<th>安装程序行为</th>
+<th>完成条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次安装</td>
+<td>检查系统、磁盘、端口、证书、数据目录和各分包完整性。部署服务端、初始化数据并将客户端文件放入独立分发目录。</td>
+<td>返回内网首页、管理入口和三类版本。另一台内网设备能下载，管理员能完成初始化。</td>
+</tr>
+<tr>
+<td>运行新版整体包升级</td>
+<td>识别已安装版本，展示当前与目标版本、迁移计划及影响。备份数据和配置，暂存新版文件，完成必要的迁移并启动检查。</td>
+<td>服务健康、安装文件可读取、更新入口可用后切换为新发布。客户端版本未变时不要求员工升级。</td>
+</tr>
+<tr>
+<td>使用最新版重新安装</td>
+<td>检测已有数据目录，支持覆盖修复及跨版本重装。缺失文件从整体包补齐，已执行的迁移不重复执行。</td>
+<td>原账号、授权、配置、证书、私有市场、审计及统计保留。不会重置管理员或重复初始化。</td>
+</tr>
+<tr>
+<td>失败与恢复</td>
+<td>校验失败不切换。切换前后记录已执行步骤，保留上次可用版本和匹配的数据备份。</td>
+<td>恢复到一致版本后再对外提供服务。不能安全恢复时明确进入修复状态，不允许不兼容的旧程序直接访问新数据库。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>目录隔离。</strong> 程序、持久数据、客户端下载文件、升级暂存和备份分别管理。服务端只根据当前生效清单发布下载文件。发布中断不让用户看到半套新文件。已开始的下载固定文件标识，切换发布后要么完成原文件，要么明确重试，不拼接两个版本的数据。</p>
+<h2 id="U-4"><span class="tag fixed">已定</span>服务端首页下载</h2>
+<p>普通员工通过服务端首页下载客户端，无需进入管理控制台。管理员通过单独的管理入口进行配置。</p>
+<p><strong><span class="tag more">补充</span>首页内容。</strong> 根路径展示产品名称、客户端版本、发布时间、支持系统、架构、文件大小、更新说明、安装步骤及管理入口。自动推荐当前系统，同时允许手动选其他平台。页面标明首次登录应填写的内网服务地址，支持复制。浏览器手动下载和应用内更新读取同一生效清单。</p>
+<p><strong><span class="tag wait">待定</span>访问范围。</strong> 先按内网用户无需管理员账号、登录前可下载客户端设计。仅暴露已发布的桌面安装包、更新文件和必要版本信息。管理 API、私有市场、整体包、服务端包、账号目录和配置文件均不开放。若客户要求员工先认证才可下载，须保留过旧客户端的升级通道。</p>
+<h2 id="U-5"><span class="tag fixed">已定</span>客户端每次启动检查</h2>
+<p>用户在提示中可以选择在线更新，也可以通过首页下载最新版进行覆盖安装。在线指连接当前企业的内网服务端。整个过程不能从公网下载 DSH、企业插件或更新依赖。</p>
+<div class="wide" tabindex="0"><table class="cols2">
+<thead>
+<tr>
+<th>情况</th>
+<th><span class="tag more">补充</span>处理规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次启动未配置管理端</td>
+<td>展示地址选择。建立可信连接后立即补查，后续每次启动使用保存的当前管理端。切换企业重新检查，丢弃上个企业的待安装结果。</td>
+</tr>
+<tr>
+<td>有适用新版本</td>
+<td>提示本机版本、目标版本、更新内容与大小，提供“立即更新”“稍后提醒”“打开下载首页”。稍后提醒不取消下次启动检查。</td>
+</tr>
+<tr>
+<td>用户选择在线更新</td>
+<td>客户端自行下载、展示进度、检查完整性和发布者，提示保存任务。用户确认后由桌面更新程序完成替换、重启和版本复核。需要系统授权时明确提示。</td>
+</tr>
+<tr>
+<td>用户选择手动安装</td>
+<td>从首页获取同一目标版本的完整安装程序，退出旧版并覆盖安装。启动后保留原地址簿、工作区、会话历史、个人模型配置和受管扩展记录。登录资格和资源权限仍需重新校验。</td>
+</tr>
+<tr>
+<td>已是当前版本或更高</td>
+<td>正常启动，不重复提示。显示最近一次检查成功时间，不自动降级。</td>
+</tr>
+<tr>
+<td>无对应平台文件</td>
+<td>明确告知当前平台无可用包，不能下载其他架构或提示“已是最新版”。</td>
+</tr>
+<tr>
+<td>服务不可达、下载中断或校验失败</td>
+<td>显示失败原因、重试和手动下载入口，保留原程序。检查失败与授权失败分别处理，业务访问继续遵循账号和策略规则。</td>
+</tr>
+<tr>
+<td>旧版本不能满足服务端的安全要求</td>
+<td>保留更新、修复和地址管理入口。仅因兼容性确实不足时限制相应业务，普通版本更新允许延后。</td>
+</tr>
+<tr>
+<td>新程序启动失败</td>
+<td>保留错误记录，能安全回退时恢复可用版本。不能回退时指引使用首页安装包修复，禁止覆盖用户数据。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>职责边界。</strong> 桌面更新程序应能在业务插件加载失败时运行。只接受当前已验证服务端的发布清单和可信安装文件。企业市场不能替换桌面更新程序、DSH 或预装核心插件。</p>
+<h2 id="U-6"><span class="tag more">补充</span>接口与部署约定</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>路径建议</th>
+<th>使用者</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET /</td>
+<td>员工、管理员</td>
+<td>返回内网客户端下载首页，提供管理入口。</td>
+</tr>
+<tr>
+<td>GET /admin/</td>
+<td>管理员</td>
+<td>进入管理控制台，管理操作需要独立鉴权。</td>
+</tr>
+<tr>
+<td>GET /api/client/releases</td>
+<td>首页、桌面更新程序</td>
+<td>从同一份发布记录获取可用平台、版本、说明、完整安装和在线更新文件标识。按系统、架构和当前客户端版本查询时返回适用结果。</td>
+</tr>
+<tr>
+<td>GET /downloads/{artifactId}</td>
+<td>首页、桌面更新程序</td>
+<td>只允许读取受控目录中已发布的客户端文件。拒绝任意路径、服务端包和整体包。</td>
+</tr>
+<tr>
+<td>GET /api/admin/release</td>
+<td>管理员</td>
+<td>查看三类版本、平台清单、生效时间和部署结果。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><span class="tag wait">待定</span>技术选型。</strong> 服务端目标操作系统、整体包容器格式、macOS 和 Windows 的更新执行方式、签名及客户内网证书方案，需在目标环境验证。首批建议优先全量更新，差量更新不作为验收前提。</p>
+<h2 id="U-7"><span class="tag more">补充</span>开发与验收</h2>
+<div class="wide" tabindex="0"><table class="items">
+<thead>
+<tr>
+<th>编号</th>
+<th>需求来源</th>
+<th>功能</th>
+<th>牵头</th>
+<th>验收场景与预期</th>
+</tr>
+</thead>
+<tbody>
+<tr id="U01">
+<td>U01</td>
+<td><span class="tag fixed">已定</span></td>
+<td>客户端独立打包</td>
+<td>桌面端</td>
+<td>断开公网，Mac 和 Windows 分别一次安装，独立启动且已含 DSH、企业插件和明确的客户端版本。</td>
+</tr>
+<tr id="U02">
+<td>U02</td>
+<td><span class="tag fixed">已定</span></td>
+<td>服务端独立打包</td>
+<td>管理端</td>
+<td>构建服务端包，能单独识别服务端版本，包含控制台、下载首页、API 和离线运行依赖。</td>
+</tr>
+<tr id="U03">
+<td>U03</td>
+<td><span class="tag fixed">已定</span></td>
+<td>整体包与版本追溯</td>
+<td>整体包</td>
+<td>仅用一个整体包完成内网首次部署，能够核对整体、服务端和各平台客户端三个层次的版本。</td>
+</tr>
+<tr id="U04">
+<td>U04</td>
+<td><span class="tag fixed">已定</span></td>
+<td>管理员升级</td>
+<td>整体包</td>
+<td>新整体包同时包含新版服务端和客户端，升级后服务端版本正确，首页和检查接口都指向新版客户端，已安装终端仍为原版本。</td>
+</tr>
+<tr id="U05">
+<td>U05</td>
+<td><span class="tag fixed">已定</span></td>
+<td>最新整体包重装</td>
+<td>整体包</td>
+<td>用最新版覆盖重装并再次执行，服务正常、分发文件完整、账号和业务数据保留，迁移不重复。</td>
+</tr>
+<tr id="U06">
+<td>U06</td>
+<td><span class="tag fixed">已定</span></td>
+<td>首页下载安装</td>
+<td>管理端</td>
+<td>普通员工从内网首页下载对应平台安装包，无需管理权限。首页不返回管理 API 的 401，也不泄露服务端包。</td>
+</tr>
+<tr id="U07">
+<td>U07</td>
+<td><span class="tag fixed">已定</span></td>
+<td>启动检查与提示</td>
+<td>桌面端</td>
+<td>未设置地址时选定后补查。连续两次启动均请求当前服务端，选择稍后仍可再提示，切换企业只采用新服务的结果。</td>
+</tr>
+<tr id="U08">
+<td>U08</td>
+<td><span class="tag fixed">已定</span></td>
+<td>内网在线更新</td>
+<td>桌面端</td>
+<td>用户点击更新后由客户端完成获取、校验、替换和重启。新版本正确，工作区、地址及核心插件保留，无公网访问。</td>
+</tr>
+<tr id="U09">
+<td>U09</td>
+<td><span class="tag fixed">已定</span></td>
+<td>手动覆盖安装</td>
+<td>桌面端</td>
+<td>从首页下载同一目标版本，在两种系统上覆盖安装，数据保留、权限重验，下一次启动无重复更新提示。</td>
+</tr>
+<tr id="U10">
+<td>U10</td>
+<td><span class="tag more">补充</span></td>
+<td>独立版本比较</td>
+<td>测试</td>
+<td>仅整体包或服务端变更不提示。仅客户端变更时提示。正确比较 1.9.0 与 1.10.0，服务端回退不使终端自动降级。</td>
+</tr>
+<tr id="U11">
+<td>U11</td>
+<td><span class="tag more">补充</span></td>
+<td>客户端更新异常</td>
+<td>测试</td>
+<td>模拟断网、错误架构、文件损坏和安装失败。拒绝错误文件，旧程序可用或具备修复入口，不能误报成功。</td>
+</tr>
+<tr id="U12">
+<td>U12</td>
+<td><span class="tag more">补充</span></td>
+<td>整体发布失败恢复</td>
+<td>整体包</td>
+<td>缺包、迁移失败或健康检查失败时不对外发布混合版本，恢复后两个入口使用同一有效清单，原业务数据可用。</td>
+</tr>
+</tbody>
+</table></div></article>
+<article id="plan"><header><h1>联调顺序与评审决定</h1></header><div class="index"><a href="#plan-1">先做六个技术验证</a><a href="#plan-2">建议联调顺序</a><a href="#plan-3">接口联调示例</a><a href="#plan-4">跨模块验收剧本</a><a href="#plan-5">影响开发成本的决定</a></div>
+<p><strong><span class="tag more">补充</span></strong> 下面按可独立验证的成果分组。六个业务模块和 U「安装与更新」都在第一批，先后顺序仅用于组织开发。验收表中的“已定”指直接需求，“对标”指借鉴公开行为，“补充”指适配 DSHM 的新增项。即使需求来源为已定，表内的具体交互和阈值仍可评审。</p>
+<h2 id="plan-1">先做六个技术验证</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>先验证什么</th>
+<th>最小实验与证据</th>
+<th>达不到时的方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>两种桌面系统能否在纯内网完成自更新</td>
+<td>用两个连续客户端版本和两个整体包，分别实测启动检查、应用内更新、内网首页下载及覆盖安装。核对系统权限、数据目录、签名、重启版本与失败恢复。</td>
+<td>分平台补齐更新文件和受控安装程序。首页手动安装作为恢复入口，应用内更新仍需单独通过验收。</td>
+</tr>
+<tr>
+<td>企业登录能否覆盖全部路径</td>
+<td>用非 owner 账号完成新会话、读写受控工作区、企业市场、设置。记录未登录、禁用、账号切换时各 API、WebSocket、RPC 与后台任务结果。</td>
+<td>缺少授权点时增加受控 Host 服务，限制原始接口。没有企业组件时只进入修复页。</td>
+</tr>
+<tr>
+<td>个人与企业模型能否共存</td>
+<td>在无外网网段提供两台可记录请求标识的推理服务。并行验证流式、工具、取消、摘要、失联与撤权。比对实际收件方和终端存储。</td>
+<td>在 Host 统一接管模型选择和实际请求。无法检查的后台功能暂时关闭，不能用公网默认项补位。</td>
+</tr>
+<tr>
+<td>三类资源能否真正工作</td>
+<td>纯净环境分别安装带模板技能、内网 MCP 通讯录和含完整依赖插件，完成一次真实任务。记录重启、升级、回滚、撤销结果。</td>
+<td>热加载不足时受控重建会话或重启 Host，界面标明时机。未验证的脚本和插件能力不开放。</td>
+</tr>
+<tr>
+<td>安全底线能否在双系统执行</td>
+<td>对相同测试目录、模拟凭据、两个内网服务分别验证文件、命令、网络、数据检查和审批。记录允许与拒绝时文件和服务端的实际变化。</td>
+<td>无法强制的操作必须关闭并列为交付缺口。需要操作系统管理或独立隔离服务的项目单项估算。</td>
+</tr>
+<tr>
+<td>原生控件和统计事件覆盖率</td>
+<td>逐条登记 E 表中目标控件是否有插槽、路由和执行钩子。用 D 样例回放，再跑真实任务比对 UI、Host 和服务端三份证据。</td>
+<td>自有界面优先走插件，原生缺口采用最少的装配改动。缺失的统计单列未覆盖，不能拿点击代替实际调用。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>产品保证范围。</strong> 本批目标是约束所交付的 DSHM 客户端及管理端服务。进程内运行的任意第三方代码、用户自行安装的其他软件、拥有本机管理员权限的改装行为，不能只靠界面插件保证隔离。若企业还要求整台终端只能使用指定软件，需要独立的终端管理与网络控制。不能把两种保证写进同一个验收结论。</p>
+<h2 id="plan-2">建议联调顺序</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>步骤</th>
+<th>可演示成果</th>
+<th>主要验收项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 身份与配置</td>
+<td>两台内网设备访问真实管理 Web 和桌面端。管理员建人、用户选择地址登录、禁用下线。首批验证本地密码登录，预留企业微信等认证源。打通配置版本、权限校验、事件接收、设备回执。</td>
+<td>A01–A09、S02、S11、E09、D14</td>
+</tr>
+<tr>
+<td>2 两种模型与可观测性</td>
+<td>真实流式对话，来源可选、可撤、可追溯。建立管理端网关和个人模型本机路由，所有请求检查规则与来源。</td>
+<td>M01–M12、S05–S06、D03–D04、D08、D11</td>
+</tr>
+<tr>
+<td>3 企业市场</td>
+<td>三类真实制品从离线导入到授权、安装、调用、升级、卸载。客户内网服务完成授权和业务写操作确认。</td>
+<td>T01–T12、S09、S12、D05–D07</td>
+</tr>
+<tr>
+<td>4 完整策略与客户端定制</td>
+<td>以两名成员演示同任务不同策略，完成文件、命令、运行时、品牌、菜单、按钮和回滚。</td>
+<td>S01、S03–S04、S07–S08、S10、S13–S14、E01–E08、E10–E12</td>
+</tr>
+<tr>
+<td>5 统计对账</td>
+<td>六模块贯通，验证跨日、导出、数据清理与故障恢复。</td>
+<td>D01–D02、D09–D10、D12–D13、D15</td>
+</tr>
+<tr>
+<td>6 整体交付与更新</td>
+<td>独立构建端侧和服务端包，再组装整体包。断网验证安装、升级、重装、首页下载、启动检查、两条更新路径和失败恢复。</td>
+<td>U01–U12，回归此前全部条目</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>分工。</strong> 管理端负责账号、发布、资源仓储、授权、企业推理、事件入库、报表和客户端下载服务。客户端指插件页面、模型选择器和设置。Host 指本机执行与加载边界。桌面端指 Electron 装配、系统能力、安装及升级。整体包由发布团队负责组件选择、组装、服务端部署、分发内容切换与失败恢复。测试牵头项按跨端证据验收。牵头不等于独立完成。</p>
+<h2 id="plan-3">接口联调示例</h2>
+<p><strong><span class="tag more">补充</span></strong> 以下为脱敏的有效配置示意，真实签名、凭据和个人模型地址不进入该对象。登录凭据另行处理。配置绑定企业实例、账号与设备，使用服务端签发时间和有效期，重连时比较修订号。</p>
+<pre><code class="language-json">{
+  "instanceId": "org-a",
+  "accountId": "u-001",
+  "deviceId": "mac-01",
+  "revision": 42,
+  "issuedAt": "2026-12-22T02:00:00Z",
+  "validUntil": "2026-12-22T02:00:30Z",
+  "minClientVersion": "1.0.0",
+  "security": {"policyId": "restricted", "revision": 8, "priority": 30},
+  "catalogRevision": 16,
+  "models": [{"id": "m-office", "revision": 3, "tools": true}],
+  "features": {
+    "model.personal.manage": true,
+    "model.personal.use": true,
+    "resource.install": false,
+    "connector.invoke": true
+  },
+  "ui": {"revision": 5, "landing": "page.chat", "hiddenNav": ["page.market"]}
+}
+</code></pre>
+<p>示例中甲可使用授权模型、管理个人模型。市场导航隐藏且安装被拒绝。已经安装的连接器只有在具体资源授权、业务身份和动作安全检查都通过时才能执行。配置对象用来校验授权关系，不能取代服务端逐次鉴权。</p>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>返回情况</th>
+<th>建议原因码</th>
+<th>客户端动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401 身份失效</td>
+<td><code>SESSION_REVOKED</code></td>
+<td>取消续期、隐藏企业数据、保存本账号未提交草稿、重新登录。</td>
+</tr>
+<tr>
+<td>403 操作禁止</td>
+<td><code>FEATURE_DENIED / RESOURCE_REVOKED / TARGET_DENIED</code></td>
+<td>保持登录，刷新有效权限，显示原因与追踪编号。</td>
+</tr>
+<tr>
+<td>409 版本冲突</td>
+<td><code>REVISION_CONFLICT</code></td>
+<td>拉取最新版，管理员重看差异。普通用户不自动重放写操作。</td>
+</tr>
+<tr>
+<td>422 输入或能力不符</td>
+<td><code>INVALID_PACKAGE / MODEL_CAPABILITY_MISSING</code></td>
+<td>定位到字段、资源或模型，给出修复入口。</td>
+</tr>
+<tr>
+<td>503 服务未就绪</td>
+<td><code>POLICY_UNAVAILABLE / SCANNER_UNAVAILABLE</code></td>
+<td>受保护操作暂停。允许查看状态、重连和退出，避免默认放行。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="plan-4">跨模块验收剧本</h2>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>编号</th>
+<th>前提与操作</th>
+<th>通过条件及证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X1 纯内网首次交付</td>
+<td>两台干净终端和一台管理机，无公网、无开发环境。管理员安装一个整体包，进入控制台建人。两名员工从内网首页分别下载并安装 Mac 和 Windows 版本。</td>
+<td>首页可下载，控制台独立鉴权。三类版本可核对。客户端独立窗口已含插件，能修改服务地址并重启记住。采集出站目标清单，无外部依赖。</td>
+</tr>
+<tr>
+<td>X2 办公任务</td>
+<td>甲装会议纪要技能、通讯录连接器、公告插件，用企业模型整理合成会议内容，批准写入文件。</td>
+<td>核实业务系统调用和实际文件。能在同一追踪中看到模型、技能、连接器、批准和完成。报表无正文、文件路径或密钥。</td>
+</tr>
+<tr>
+<td>X3 改用个人模型</td>
+<td>甲将上一任务切到个人模型。先取消，再选择不带历史继续。使用一段命中保护规则的合成内容。</td>
+<td>第一次无外发，第二次无历史，敏感内容按同一规则处理。个人服务收到允许部分，报表来源与覆盖正确。</td>
+</tr>
+<tr>
+<td>X4 拒绝优先</td>
+<td>乙可登录但看不到甲的工具。打开市场但无安装权限。将默认页指到无权目标，尝试从会话安装。</td>
+<td>登录成功并按优先级回退，无制品下载，界面和执行端拒绝原因一致。</td>
+</tr>
+<tr>
+<td>X5 生效与回退</td>
+<td>活跃终端正在等待确认时管理员撤销资源并停用账号，随后回滚界面、恢复账号。另一台设备在此期间断连。</td>
+<td>旧审批、令牌及制品授权不会复活。重连先同步，再允许操作。记录管理端拒绝时间、客户端生效时间与设备回执。</td>
+</tr>
+<tr>
+<td>X6 故障和恢复</td>
+<td>模型流中断、升级过程中断、统计终态重投、管理端备份恢复、客户端版本过旧各复现一次。</td>
+<td>用户能辨别未完成任务、旧版本恢复或受限原因。重新登录校验，业务不重复写入、用量不重计。</td>
+</tr>
+<tr>
+<td>X7 升级与卸载</td>
+<td>两个平台验证安装包原位升级及桌面退出、再次启动、市场卸载和重新安装。</td>
+<td>用户授权与历史隔离，工作文件保留，撤销内容不恢复，升级后 Logo 和设置入口按当前策略展示。</td>
+</tr>
+<tr>
+<td>X8 两条客户端更新路径</td>
+<td>管理员先部署只改服务端的整体包，再用含新版客户端的整体包升级。甲在客户端更新，乙从首页覆盖安装。用同一最新版整体包重装服务端。</td>
+<td>第一次两人无提示，第二次均收到提示，更新后版本一致且数据保留。重装后首页及服务端版本正确，两个终端无重复提示。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="plan-5"><span class="tag wait">待定</span>影响开发成本的决定</h2>
+<p>下列均有暂定实现，未作为用户已确认的条件。优先确认影响协议和数据存储的项目。</p>
+<div class="wide" tabindex="0"><table class="cols3">
+<thead>
+<tr>
+<th>决定</th>
+<th>暂定实现</th>
+<th>另一种选择会影响什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>个人模型目标与本机推理</td>
+<td>默认员工可加可用，内网模型网段由部署时配置，本机推理端口单独授权。</td>
+<td>允许任意内网目标会扩大数据流向。全部经网关时本机模型可达性和个人密钥处理都要重新设计。</td>
+</tr>
+<tr>
+<td>审计内容</td>
+<td>只收结构化元数据，无对话全文、文件原文与完整工具参数。</td>
+<td>若必须全文回放，要增加告知、分权、加密、脱敏、查询与删除流程，测算存储量。</td>
+</tr>
+<tr>
+<td>管理端失联</td>
+<td>失联暂停新调用，静默断网最长 30 秒租约。企业模型和个人模型一致。</td>
+<td>延长离线可用时长会相应增加撤权延迟，需要重新定义风险接受和离线缓存。</td>
+</tr>
+<tr>
+<td>运行时语义检测</td>
+<td>明确可执行规则先落地，语义检测依赖本地可运行服务，未部署标缺口。</td>
+<td>要求所有威胁类别均可判别，须确定离线模型、硬件、样本和误报漏报指标。</td>
+</tr>
+<tr>
+<td>插件与技能脚本</td>
+<td>先只接入已审核插件、文档模板技能及可控连接器，未验证脚本不运行。</td>
+<td>允许通用可执行包会增加独立进程隔离、审核和兼容测试矩阵。</td>
+</tr>
+<tr>
+<td>Logo 和设置改造深度</td>
+<td>动态品牌、可配置菜单和已注册控件。设置先扩展，系统图标随签名包。</td>
+<td>若要求每客户专属安装包和整体重做原生设置，要另测签名、升级迁移和原生交互。</td>
+</tr>
+<tr>
+<td>规模和可用性</td>
+<td>部署脚本参数化，先以单管理端、内网推理服务独立部署验证，记录并发、首响应、队列积压与存储增长。</td>
+<td>生产规模、管理端系统、并发与恢复目标影响数据库、队列、备份、高可用和压测方案。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>交付判定。</strong> 需要在两种桌面系统保留安装版本、测试账号、规则版本、事件编号、截图及预期与实际差异。页面可见但实际调用未通、只有模拟数据、依赖外网、无法证明撤权或被强制关闭的约定能力，均应标记部分完成或未通过。</p></article></div>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s), many=s=>Array.from(document.querySelectorAll(s))
+const articles=many("article"), rows=many("#cases tbody tr")
+const vals=row=>Array.from(row.cells,c=>c.textContent.trim())
+const filters=[["#mod",1],["#basis",2],["#owner",4]]
+for(const table of many('table')){
+  const labels=vals(table.rows[0])
+  for(const row of table.tBodies[0].rows){
+    Array.from(row.cells).forEach((td,j)=>{
+      td.dataset.name=labels[j]
+      const body=document.createElement('div')
+      body.append(...td.childNodes)
+      td.append(body)
+    })
+  }
+}
+const matches=(data,q)=>q.trim().toLowerCase().split(/\s+/).every(word=>data.toLowerCase().includes(word))
+function filter(){
+  for(const row of rows){
+    const v=vals(row)
+    row.hidden=!filters.every(([id,i])=>!$(id).value||$(id).value===v[i])||!matches(v.join(' '),$('#q').value)
+  }
+  const n=rows.filter(r=>!r.hidden).length
+  $('.total').textContent=n?'显示 '+n+' / '+rows.length+' 项':'没有符合条件的记录，请调整筛选条件。'
+  $('#save').disabled=!n
+}
+for (const [id,i] of filters){
+  for(const name of new Set(rows.map(row=>vals(row)[i])))$(id).add(new Option(name,name))
+  $(id).onchange=filter
+}
+$('#q').oninput=filter
+function reset(){
+  filters.forEach(([id])=>$(id).value='')
+  $('#q').value=''
+  filter()
+}
+$('#reset').onclick=reset
+$('#print').onclick=()=>window.print()
+$('#save').onclick=()=>{
+  const list=[$('#cases thead tr'),...rows.filter(r=>!r.hidden)]
+  const csv=list.map(row=>vals(row).map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}))
+  a.download='DSHM-第一批验收-'+(list.length-1)+'项.csv'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+const sections=many('article p,article li,article tbody tr,article h2,article h3')
+sections.forEach((el,i)=>{if(!el.id)el.id='part'+i})
+function search(q){
+  $('#term').value=q
+  const block=$('#hits div')
+  block.replaceChildren()
+  for(const item of sections){
+    const value=item.tagName==='TR'?vals(item).join(' · '):item.textContent.trim()
+    if(!matches(value,q))continue
+    const a=document.createElement('a'), b=document.createElement('b')
+    b.textContent=item.closest('article').querySelector('h1').textContent
+    a.href='#'+item.id
+    a.append(b,value)
+    block.append(a)
+  }
+  $('#hits p').textContent='“'+q+'” · '+block.childElementCount+' 条匹配，点击结果跳转至原文。'
+}
+$('#search').onsubmit=e=>{
+  e.preventDefault()
+  const q=$('#term').value.trim()
+  location.hash=q?'find='+encodeURIComponent(q):'overview'
+}
+function view(){
+  const key=location.hash.slice(1)||'overview'
+  const table=key==='cases'||key.startsWith('cases-'), finding=key.startsWith('find=')
+  const target=document.getElementById(key)
+  const active=target?.closest('article')||articles[0]
+  $('#hits').hidden=!finding
+  $('#cases').hidden=!table
+  $('#chapters').hidden=table||finding
+  for(const s of articles)s.hidden=key!=='all'&&s!==active
+  const navId=table?'cases':finding?'':key==='all'?'all':active.id
+  for(const link of many('nav a'))link.classList.toggle('on',link.hash==='#'+navId)
+  if(table){
+    if(key.startsWith('cases-')){
+      reset()
+      const row=rows.find(r=>vals(r)[0].startsWith(key.slice(6)))
+      if(row)$('#mod').value=vals(row)[1]
+    }
+    filter()
+  }
+  if(finding){
+    let q=key.slice(5)
+    try{q=decodeURIComponent(q)}catch{}
+    search(q)
+  }
+  window.scrollTo(0,0)
+  if(target&&target.closest('article')&&target!==active){
+    target.scrollIntoView({block:'center'})
+  }else if(innerWidth<=980&&location.hash)document.querySelector('main').scrollIntoView()
+}
+window.addEventListener('hashchange',view)
+view()
+</script>
+</html>
