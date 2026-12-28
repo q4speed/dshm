@@ -1,0 +1,12 @@
+/.local/
+/backend/webui/dist/
+/frontend/coverage/
+/frontend/.vite/
+/frontend/*.tsbuildinfo
+/frontend/test-results/
+/frontend/playwright-report/
+.env
+.env.*
+!.env.example
+/config/config.yaml
+/config.yaml

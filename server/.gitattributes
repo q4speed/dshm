@@ -1,0 +1,2 @@
+backend/migrations/*.sql text eol=lf
+tests/fixtures/migrations.sha256 text eol=lf

@@ -1,5 +1,15 @@
 .DS_Store
+# Project documentation is shared separately.
+/docs/
+*.[mM][dD]
 /artifacts/
+/poc/
+/.pnpm-store/
 /client/dist/
-/manager/dist/
+/server/dist/
 /bundle/dist/
+/server/frontend/node_modules/
+/server/frontend/dist/
+/client/node_modules/
+.idea
+.idea/*

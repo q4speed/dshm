@@ -1,0 +1,51 @@
+{
+  "name": "@1panel-dsh/server-frontend",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@11.1.1",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "pnpm typecheck && vite build --mode portal && vite build --mode console",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "cd .. && frontend/node_modules/.bin/eslint --config frontend/eslint.config.mjs frontend/src frontend/*.ts frontend/testkit tests --max-warnings 0 && cd frontend && node tools/check.mjs",
+    "format": "prettier --config .prettierrc.json --write . '../tests/**/*.{ts,mjs}'",
+    "format:check": "prettier --config .prettierrc.json --check . '../tests/**/*.{ts,mjs}'",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "api:generate": "openapi-typescript ../openapi/platform.yaml -o src/api/schema.d.ts && openapi-typescript ../openapi/admin/identity.yaml -o src/api/identity/schema.d.ts && openapi-typescript ../openapi/admin/system.yaml -o src/api/system/schema.d.ts && openapi-typescript ../openapi/admin/models.yaml -o src/api/models/schema.d.ts",
+    "api:check": "openapi-typescript ../openapi/platform.yaml -o src/api/schema.d.ts --check && openapi-typescript ../openapi/admin/identity.yaml -o src/api/identity/schema.d.ts --check && openapi-typescript ../openapi/admin/system.yaml -o src/api/system/schema.d.ts --check && openapi-typescript ../openapi/admin/models.yaml -o src/api/models/schema.d.ts --check"
+  },
+  "dependencies": {
+    "axios": "^1.13.5",
+    "element-plus": "^2.13.6",
+    "lucide-vue-next": "0.468.0",
+    "pinia": "^3.0.4",
+    "vue": "^3.5.30",
+    "vue-i18n": "^11.3.0",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^24.10.0",
+    "@vitejs/plugin-vue": "^6.0.2",
+    "@vue/test-utils": "^2.4.6",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-vue": "^10.7.0",
+    "jsdom": "^27.4.0",
+    "openapi-typescript": "^7.10.1",
+    "prettier": "^3.8.1",
+    "sass": "^1.98.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.56.1",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.18",
+    "vue-eslint-parser": "^10.4.0",
+    "vue-tsc": "^3.2.5"
+  }
+}

@@ -1,0 +1,1539 @@
+openapi: 3.0.3
+info:
+  title: 1Panel DSH identity
+  version: 1.0.0
+paths:
+  /api/v1/admin/identity/accounts:
+    get:
+      operationId: listAccounts
+      security:
+      - console: []
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        description: 按姓名、登录账号、已验证邮箱或待验证邮箱进行不区分大小写的包含搜索，特殊字符按字面量匹配。
+        schema:
+          type: string
+          maxLength: 254
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - user
+          - admin
+      - name: enabled
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: online
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: pageSize
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      - name: sortBy
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - createdAt
+          - lastLoginAt
+      - name: sortOrder
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accounts'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+    post:
+      operationId: createAccount
+      security:
+      - console: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Create'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issued'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/accounts/{accountId}:
+    get:
+      operationId: getAccount
+      security:
+      - console: []
+      parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedAccount'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+    patch:
+      operationId: editAccount
+      security:
+      - console: []
+      parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Patch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+    delete:
+      operationId: deleteAccount
+      description: >
+        Administrators cannot delete their own account (403 forbidden). This also
+        applies to the initial administrator. The server rechecks the current session
+        and ensures that at least one enabled administrator with a regular password
+        remains, even for concurrent requests (409 last_admin).
+      security:
+      - console: []
+      parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/accounts/{accountId}/password-resets:
+    post:
+      operationId: resetAccountPassword
+      description: Returns the 24-hour single-use password once. A verified address receives the same password asynchronously. SMTP failure does not undo the reset.
+      security:
+      - console: []
+      parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issued'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/accounts/{accountId}/client-sessions:
+    delete:
+      operationId: revokeClientSessions
+      security:
+      - console: []
+      parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/accounts/{accountId}/password-resets/{deliveryId}:
+    get:
+      operationId: getResetDelivery
+      description: Only the issuing administrator can check this short-lived SMTP status. The password is never returned here.
+      security:
+      - console: []
+      parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: deliveryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Delivery status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetDelivery'
+        default:
+          description: Request rejected or status unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/sessions:
+    post:
+      operationId: adminLogin
+      security: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/sessions/current:
+    get:
+      operationId: adminCurrent
+      security:
+      - console: []
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+    delete:
+      operationId: adminLogout
+      security:
+      - console: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/password:
+    put:
+      operationId: adminPassword
+      security:
+      - console: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/setup:
+    post:
+      operationId: adminSetup
+      security:
+      - consoleSetup: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Setup'
+      responses:
+        '200':
+          description: Set the password, revoke prior sessions and replace the setup cookie with an authenticated session cookie for this audience. Preserve the original rememberMe choice.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/profile:
+    get:
+      operationId: adminGetProfile
+      security:
+      - console: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+    patch:
+      operationId: adminUpdateProfile
+      security:
+      - console: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema: { type: string, enum: ['1'] }
+      - name: If-Match
+        in: header
+        required: true
+        schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilePatch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/profile/email-codes:
+    post:
+      operationId: adminRequestProfileCode
+      security:
+      - console: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema: { type: string, enum: ['1'] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileCodeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/email-availability:
+    post:
+      operationId: adminCheckEmailAvailability
+      security:
+      - console: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema: { type: string, enum: ['1'] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailAvailabilityRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailAvailability'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/email:
+    put:
+      operationId: adminVerifyEmail
+      security:
+      - console: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Email'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/admin/identity/email-confirmations:
+    post:
+      operationId: adminConfirmEmailCode
+      security:
+      - console: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressConfirmation'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/sessions:
+    post:
+      operationId: clientLogin
+      security: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/sessions/current:
+    get:
+      operationId: clientCurrent
+      security:
+      - client: []
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+    delete:
+      operationId: clientLogout
+      security:
+      - client: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/password:
+    put:
+      operationId: clientPassword
+      security:
+      - client: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/setup:
+    post:
+      operationId: clientSetup
+      security:
+      - clientSetup: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Setup'
+      responses:
+        '200':
+          description: Set the password, revoke prior sessions and replace the setup cookie with an authenticated session cookie for this audience. Preserve the original rememberMe choice.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/profile:
+    get:
+      operationId: clientGetProfile
+      security:
+      - client: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+    patch:
+      operationId: clientUpdateProfile
+      security:
+      - client: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema: { type: string, enum: ['1'] }
+      - name: If-Match
+        in: header
+        required: true
+        schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilePatch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/profile/email-codes:
+    post:
+      operationId: clientRequestProfileCode
+      security:
+      - client: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema: { type: string, enum: ['1'] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileCodeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/email-availability:
+    post:
+      operationId: clientCheckEmailAvailability
+      security:
+      - client: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema: { type: string, enum: ['1'] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailAvailabilityRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailAvailability'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/email:
+    put:
+      operationId: clientVerifyEmail
+      security:
+      - client: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Email'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/email-confirmations:
+    post:
+      operationId: clientConfirmEmailCode
+      security:
+      - client: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressConfirmation'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/public/identity/recoveries:
+    post:
+      operationId: requestRecovery
+      security: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Forgot'
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/public/identity/email-codes:
+    post:
+      operationId: requestEmailCode
+      security: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+      responses:
+        '202':
+          description: 请求已受理。只有 deliveryStatus 为 sent 时才显示已发送并开始重发倒计时。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeRequestResult'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/public/identity/password-confirmations:
+    post:
+      operationId: confirmPasswordCode
+      security: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordConfirmation'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/public/identity/confirmations:
+    post:
+      operationId: confirmEmailLink
+      deprecated: true
+      description: Redeem existing v1 links only. New requests deliver codes.
+      security: []
+      parameters:
+      - name: X-DSH-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirm'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/client/identity/events:
+    get:
+      operationId: clientAccountEvents
+      security:
+      - client: []
+      responses:
+        '200':
+          description: Connected session, keepalive and revoked notifications
+          content:
+            text/event-stream:
+              schema:
+                type: string
+components:
+  securitySchemes:
+    clientSetup:
+      type: apiKey
+      in: cookie
+      name: dsh_client_setup
+    consoleSetup:
+      type: apiKey
+      in: cookie
+      name: dsh_console_setup
+    console:
+      type: apiKey
+      in: cookie
+      name: dsh_console
+    client:
+      type: apiKey
+      in: cookie
+      name: dsh_client
+  schemas:
+    Account:
+      type: object
+      required:
+      - id
+      - loginName
+      - displayName
+      - role
+      - clientAccess
+      - enabled
+      - mustChangePassword
+      - online
+      - emailHint
+      - pendingHint
+      - createdAt
+      - lastLoginAt
+      - revision
+      - passwordKind
+      properties:
+        id:
+          type: string
+          format: uuid
+        loginName:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{3,64}$
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 32
+        role:
+          type: string
+          enum:
+          - user
+          - admin
+        clientAccess:
+          type: boolean
+        enabled:
+          type: boolean
+        mustChangePassword:
+          type: boolean
+        online:
+          type: boolean
+        emailHint:
+          type: string
+        pendingHint:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+        revision:
+          type: integer
+          minimum: 1
+        passwordKind:
+          type: string
+          enum:
+          - initial
+          - reset
+          - regular
+    ManagedAccount:
+      description: 仅用于管理员账号列表和详情。无地址时对应字段省略。会话接口仅提供脱敏提示。
+      allOf:
+      - $ref: '#/components/schemas/Account'
+      - type: object
+        properties:
+          email:
+            type: string
+            format: email
+            description: 已验证的找回邮箱。
+          pendingEmail:
+            type: string
+            format: email
+            description: 尚未验证的邮箱，不可用于找回密码。
+    Accounts:
+      type: object
+      required:
+      - items
+      - total
+      - page
+      - pageSize
+      - stats
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManagedAccount'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 0
+        pageSize:
+          type: integer
+          minimum: 0
+        stats:
+          type: object
+          required:
+          - total
+          - enabled
+          - disabled
+          - online
+          properties:
+            soleAdminId:
+              description: 全实例仅有一名已启用且已设置正式密码的管理员时返回该账号 ID，否则为 null。与列表筛选及分页无关。
+              type: string
+              format: uuid
+              nullable: true
+            total:
+              type: integer
+              minimum: 0
+            enabled:
+              type: integer
+              minimum: 0
+            disabled:
+              type: integer
+              minimum: 0
+            online:
+              type: integer
+              minimum: 0
+    Create:
+      type: object
+      required:
+      - loginName
+      - displayName
+      - role
+      - clientAccess
+      additionalProperties: false
+      properties:
+        loginName:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{3,64}$
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 32
+        role:
+          type: string
+          enum:
+          - user
+          - admin
+        clientAccess:
+          type: boolean
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: 与所有账号的已验证和待验证邮箱统一判重，去除首尾空白并忽略大小写。冲突返回 409 email_taken。创建时仅登记待验证邮箱，由用户登录后主动获取验证码。
+    Patch:
+      type: object
+      additionalProperties: false
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 32
+        role:
+          type: string
+          enum:
+          - user
+          - admin
+        clientAccess:
+          type: boolean
+        enabled:
+          type: boolean
+        mustChangePassword:
+          type: boolean
+      minProperties: 1
+    Login:
+      type: object
+      required:
+      - loginName
+      - password
+      - rememberMe
+      additionalProperties: false
+      properties:
+        loginName:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{3,64}$
+        password:
+          type: string
+          format: password
+          writeOnly: true
+        rememberMe:
+          type: boolean
+    Setup:
+      type: object
+      required:
+      - password
+      - confirmPassword
+      additionalProperties: false
+      properties:
+        password:
+          type: string
+          format: password
+          writeOnly: true
+        confirmPassword:
+          type: string
+          format: password
+          writeOnly: true
+    ChangePassword:
+      type: object
+      required:
+      - currentPassword
+      - password
+      - confirmPassword
+      additionalProperties: false
+      properties:
+        currentPassword:
+          type: string
+          format: password
+          writeOnly: true
+        password:
+          type: string
+          format: password
+          writeOnly: true
+        confirmPassword:
+          type: string
+          format: password
+          writeOnly: true
+    Forgot:
+      type: object
+      required:
+      - loginName
+      additionalProperties: false
+      properties:
+        loginName:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{3,64}$
+    Profile:
+      type: object
+      description: Only the current session owner can read these addresses. Empty means absent.
+      required: [displayName, email, pendingEmail, revision]
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 32 }
+        email: { type: string, maxLength: 254, description: Verified recovery address }
+        pendingEmail: { type: string, maxLength: 254 }
+        revision: { type: integer, format: int64, minimum: 1 }
+    EmailAvailabilityRequest:
+      type: object
+      required: [scope, email]
+      additionalProperties: false
+      properties:
+        scope:
+          type: string
+          enum: [profile, create]
+          description: Profile excludes the session owner. Create is console-only and excludes no account.
+        email: { type: string, format: email, maxLength: 254 }
+    EmailAvailability:
+      type: object
+      description: Checks all verified and pending addresses without disclosing the owner or verification state. Rechecked on issuance and save.
+      required: [available]
+      properties:
+        available: { type: boolean }
+    ProfileCodeRequest:
+      type: object
+      description: Sends a code without saving the supplied address or reserving it.
+      required: [email]
+      additionalProperties: false
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+    ProfilePatch:
+      type: object
+      description: Save name and verified address atomically. Omit email to keep both addresses. A new address requires a code and current password, except when confirming the original pending address without an existing verified email.
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 32 }
+        email: { type: string, maxLength: 254, description: Empty keeps current addresses }
+        code: { $ref: '#/components/schemas/EmailCode' }
+        currentPassword: { type: string, format: password, writeOnly: true }
+    Email:
+      type: object
+      description: The current password is required for a new address. It may be omitted only to resend to the exact pending address when no email has been verified.
+      required:
+      - email
+      additionalProperties: false
+      properties:
+        currentPassword:
+          type: string
+          format: password
+        email:
+          type: string
+          format: email
+          maxLength: 254
+    EmailCode:
+      type: string
+      pattern: '^[0-9]{6}$'
+      writeOnly: true
+      description: Single-use code valid for ten minutes. Resend after 60 seconds. Five failed attempts block this purpose for ten minutes.
+    AddressConfirmation:
+      type: object
+      required: [email, code]
+      additionalProperties: false
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        code: { $ref: '#/components/schemas/EmailCode' }
+    CodeRequestResult:
+      allOf:
+      - $ref: '#/components/schemas/Success'
+      - type: object
+        properties:
+          deliveryStatus:
+            type: string
+            enum: [sent, unverified, unavailable, limited, locked, failed]
+            description: |
+              sent 表示邮件服务接受了发送请求。unverified 表示邮箱待验证。
+              unavailable 统一表示邮箱不可用于找回，不区分未注册和已禁用。
+              limited 表示仍在重发间隔内，locked 表示验证码错误次数超限。
+              failed 表示邮件服务不可用或发送失败。旧版缺少该字段时发送结果未知。
+    CodeRequest:
+      type: object
+      required: [purpose, email]
+      description: Password recovery only. Codes are sent exclusively to verified addresses.
+      properties:
+        purpose: { type: string, enum: [reset] }
+        email: { type: string, format: email, maxLength: 254 }
+    PasswordConfirmation:
+      allOf:
+      - $ref: '#/components/schemas/CodeRequest'
+      - type: object
+        required: [code, password, confirmPassword]
+        properties:
+          code: { $ref: '#/components/schemas/EmailCode' }
+          password: { type: string, format: password, writeOnly: true }
+          confirmPassword: { type: string, format: password, writeOnly: true }
+    Confirm:
+      type: object
+      required:
+      - token
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+          format: password
+          writeOnly: true
+        confirmPassword:
+          type: string
+          format: password
+          writeOnly: true
+    Issued:
+      type: object
+      required:
+      - id
+      - loginName
+      - password
+      - expiresAt
+      - uses
+      - emailSent
+      properties:
+        id:
+          type: string
+          format: uuid
+        loginName:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{3,64}$
+        password:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        uses:
+          type: integer
+          minimum: 0
+        emailSent:
+          type: boolean
+          description: Legacy creation flag. Always false. Creation never sends an email.
+          deprecated: true
+        deliveryId:
+          type: string
+          format: uuid
+          description: Present on reset for a verified address. The issuing administrator can check delivery for one minute.
+    ResetDelivery:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, sent, failed]
+          description: Sent means the SMTP relay accepted the message.
+    Session:
+      type: object
+      required:
+      - state
+      - expiresAt
+      properties:
+        state:
+          type: string
+          enum:
+          - setup
+          - active
+        account:
+          $ref: '#/components/schemas/Account'
+        remainingUses:
+          type: integer
+          minimum: 0
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    Success:
+      type: object
+      required:
+      - ok
+      properties:
+        ok:
+          type: boolean
+    Failure:
+      type: object
+      required:
+      - code
+      - requestId
+      properties:
+        code:
+          type: string
+        requestId:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            required:
+            - in
+            - field
+            - code
+            properties:
+              in:
+                type: string
+              field:
+                type: string
+              code:
+                type: string

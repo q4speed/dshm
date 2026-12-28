@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "paths": {
+      "element-plus": ["./node_modules/element-plus"],
+      "@/*": ["./src/*"],
+      "vitest": ["./node_modules/vitest"],
+      "@vue/test-utils": ["./node_modules/@vue/test-utils"],
+      "vue": ["./node_modules/vue"],
+      "vue-i18n": ["./node_modules/vue-i18n"],
+      "lucide-vue-next": ["./node_modules/lucide-vue-next"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "*.ts",
+    "../tests/unit/**/*.ts",
+    "../tests/e2e/**/*.ts",
+    "testkit/**/*.ts"
+  ]
+}

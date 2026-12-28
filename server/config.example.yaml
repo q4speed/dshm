@@ -1,0 +1,31 @@
+# 1Panel DSH 开发配置示例
+# 本机配置文件 /opt/1panel-dsh/conf/config.yaml
+# 同名配置以非空环境变量为准。修改后重启服务。
+# 请只在本机配置文件中填写真实凭据，勿提交到版本库。
+server:
+  mode: development      # ONEPANEL_DSH_MODE，生产环境使用 production
+  listen: 127.0.0.1:8180 # ONEPANEL_DSH_LISTEN
+  state_dir: .local      # ONEPANEL_DSH_STATE_DIR，部署时指定持久化目录的绝对路径
+  tls_cert: ''           # ONEPANEL_DSH_TLS_CERT，生产环境必填
+  tls_key: ''            # ONEPANEL_DSH_TLS_KEY，生产环境必填
+
+# 填写已有 PostgreSQL 的连接信息。host、database、username、password 全空时仅可预览框架。
+# 字段值可用单引号包裹，值中的单引号写成两个单引号。
+# 也可通过 ONEPANEL_DSH_DATABASE_URL 整体覆盖下方连接参数。
+postgresql:
+  host: ''               # ONEPANEL_DSH_DB_HOST，主机名或 IP，不含端口
+  port: 5432             # ONEPANEL_DSH_DB_PORT
+  database: ''           # ONEPANEL_DSH_DB_NAME
+  username: ''           # ONEPANEL_DSH_DB_USER
+  password: ''           # ONEPANEL_DSH_DB_PASSWORD
+
+# 系统设置中的邮件表单始终保存到 PostgreSQL。仅开发模式强制使用此处的 Mailpit。
+# 所有字段留空时开发环境停发邮件。填写后仅通过 STARTTLS 和指定证书投递。
+dev:
+  mail:
+    host: ''             # ONEPANEL_DSH_DEV_MAIL_HOST，内网或回环 IP
+    port:                # ONEPANEL_DSH_DEV_MAIL_PORT，例如 1025
+    sender: ''           # ONEPANEL_DSH_DEV_MAIL_SENDER，例如 dsh@dsh.test
+    username: ''         # ONEPANEL_DSH_DEV_MAIL_USERNAME
+    password: ''         # ONEPANEL_DSH_DEV_MAIL_PASSWORD
+    certificate: |       # ONEPANEL_DSH_DEV_MAIL_CERTIFICATE，在下方缩进 6 个空格粘贴完整 PEM 公共证书

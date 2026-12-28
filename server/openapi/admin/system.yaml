@@ -1,0 +1,185 @@
+openapi: 3.0.3
+info:
+  title: 1Panel DSH system settings
+  version: 1.0.0
+security:
+  - console: []
+paths:
+  /api/v1/admin/system/login-settings:
+    get:
+      operationId: getLoginSettings
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginView'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '../platform.yaml#/components/schemas/Failure'
+    put:
+      operationId: saveLoginSettings
+      parameters:
+        - $ref: '#/components/parameters/Request'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginView'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '../platform.yaml#/components/schemas/Failure'
+  /api/v1/admin/system/mail-settings:
+    get:
+      operationId: getMailSettings
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailView'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '../platform.yaml#/components/schemas/Failure'
+    put:
+      operationId: saveMailSettings
+      parameters:
+        - $ref: '#/components/parameters/Request'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MailInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailView'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '../platform.yaml#/components/schemas/Failure'
+  /api/v1/admin/system/mail-settings/test:
+    post:
+      operationId: testMailSettings
+      description: Send a test message to the draft sender address without saving the draft.
+      parameters:
+        - $ref: '#/components/parameters/Request'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MailInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: '../platform.yaml#/components/schemas/Failure'
+components:
+  securitySchemes:
+    console:
+      type: apiKey
+      in: cookie
+      name: dsh_console
+  parameters:
+    Request:
+      name: X-DSH-Request
+      in: header
+      required: true
+      schema: { type: string, enum: ['1'] }
+    Revision:
+      name: If-Match
+      in: header
+      required: true
+      schema: { type: string, pattern: '^"[1-9][0-9]*"$' }
+  schemas:
+    Success:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean, enum: [true] }
+    LoginInput:
+      description: Supply days only when permanent is false.
+      type: object
+      required: [permanent]
+      properties:
+        permanent: { type: boolean }
+        days: { type: integer, minimum: 1, maximum: 2900000 }
+    LoginView:
+      allOf:
+        - $ref: '#/components/schemas/LoginInput'
+        - type: object
+          required: [revision]
+          properties:
+            revision: { type: integer, minimum: 1 }
+    Mail:
+      type: object
+      required: [host, port, encryption, sender, username]
+      properties:
+        host: { type: string, maxLength: 253 }
+        port:
+          type: integer
+          minimum: 0
+          maximum: 65535
+          description: A response with zero means SMTP is unconfigured. Leave the form blank until the administrator specifies a port.
+        encryption: { type: string, enum: [TLS, STARTTLS] }
+        sender: { type: string, maxLength: 254 }
+        username: { type: string, maxLength: 254 }
+        publicUrl: { type: string, deprecated: true, description: Legacy field ignored on write. No site URL is needed to send email codes. }
+    MailInput:
+      allOf:
+        - $ref: '#/components/schemas/Mail'
+        - type: object
+          required: [port]
+          properties:
+            port: { type: integer, minimum: 1, maximum: 65535 }
+            password:
+              description: Leave blank to retain credentials for the same host, port, encryption and username. Clear username and password to disable authentication.
+              type: string
+              writeOnly: true
+              maxLength: 1024
+    MailView:
+      allOf:
+        - $ref: '#/components/schemas/Mail'
+        - type: object
+          required: [revision, passwordSet]
+          properties:
+            revision: { type: integer, minimum: 1 }
+            passwordSet: { type: boolean }
+            mailpit: { type: boolean, readOnly: true, description: Development delivery is restricted to Mailpit. The editable settings are persisted but never used for sending in this mode. }

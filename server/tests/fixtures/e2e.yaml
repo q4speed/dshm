@@ -1,0 +1,5 @@
+# Browser tests must never load the instance configuration or touch its database.
+server:
+  mode: development
+  listen: 127.0.0.1:18181
+  state_dir: .local/e2e

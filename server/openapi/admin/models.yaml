@@ -1,0 +1,336 @@
+openapi: 3.0.3
+info:
+  title: 1Panel DSH model administration
+  version: 1.0.0
+security:
+  - console: []
+paths:
+  /api/v1/admin/models/catalog:
+    get:
+      operationId: getModelCatalog
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Catalog' }
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+  /api/v1/admin/models/providers:
+    get:
+      operationId: listProviders
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 2147483647, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: keyword, in: query, schema: { type: string, maxLength: 512 } }
+        - { name: status, in: query, schema: { type: string, enum: ['', enabled, disabled] } }
+        - { name: sort, in: query, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Page' }
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+    post:
+      operationId: createProvider
+      parameters:
+        - { $ref: '#/components/parameters/Request' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Change' }
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Provider' }
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+  /api/v1/admin/models/providers/{providerId}:
+    get:
+      operationId: getProvider
+      parameters:
+        - { name: providerId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Provider' }
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+    put:
+      operationId: saveProvider
+      parameters:
+        - { name: providerId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Request' }
+        - { $ref: '#/components/parameters/Revision' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Change' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Provider' }
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+    patch:
+      operationId: setProviderStatus
+      parameters:
+        - { name: providerId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Request' }
+        - { $ref: '#/components/parameters/Revision' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/State' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Provider' }
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+    delete:
+      operationId: deleteProvider
+      parameters:
+        - { name: providerId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Request' }
+        - { $ref: '#/components/parameters/Revision' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Success' }
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+  /api/v1/admin/models/discoveries:
+    post:
+      operationId: discoverModels
+      parameters:
+        - { $ref: '#/components/parameters/Request' }
+        - { name: If-Match, in: header, description: Required for a saved provider, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Probe' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Report' }
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+  /api/v1/admin/models/tests:
+    post:
+      operationId: testModel
+      parameters:
+        - { $ref: '#/components/parameters/Request' }
+        - { name: If-Match, in: header, description: Required for a saved provider, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Probe' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Report' }
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+components:
+  securitySchemes:
+    console: { type: apiKey, in: cookie, name: dsh_console }
+  parameters:
+    Request:
+      name: X-DSH-Request
+      in: header
+      required: true
+      schema: { type: string, enum: ['1'] }
+    Revision:
+      name: If-Match
+      in: header
+      required: true
+      schema: { type: string, pattern: '^"[1-9][0-9]*"$' }
+  schemas:
+    Success:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+    State:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+    Catalog:
+      type: object
+      required: [catalog, reservedIds, protocols, version]
+      properties:
+        version: { type: string }
+        reservedIds: { type: array, items: { type: string } }
+        protocols: { type: object, additionalProperties: { type: string } }
+        catalog:
+          type: array
+          items:
+            type: object
+            required: [id, name, builtin, api, baseURL, env, models]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              builtin: { type: boolean }
+              api: { type: string, enum: [openai-completions, openai-responses] }
+              baseURL: { type: string }
+              env: { type: array, items: { type: string } }
+              models:
+                type: array
+                items:
+                  type: object
+                  required: [id]
+                  properties:
+                    id: { type: string }
+                    name: { type: string }
+                    input: { type: array, items: { type: string } }
+                    contextWindow: { type: integer }
+                    maxTokens: { type: integer }
+    Report:
+      type: object
+      required: [elapsedMs]
+      properties:
+        elapsedMs: { type: integer, minimum: 0 }
+        items: { type: array, items: { type: string } }
+    Probe:
+      type: object
+      required: [providerKey, kind, api, baseURL, keyAction]
+      additionalProperties: false
+      properties:
+        providerKey: { type: string, maxLength: 128, pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' }
+        kind: { type: string, enum: [catalog, custom] }
+        keyAction: { type: string, enum: [keep, replace, clear] }
+        apiKey: { type: string, writeOnly: true, maxLength: 8192, description: Required only for replace }
+        api: { type: string, enum: [openai-completions, openai-responses] }
+        baseURL: { type: string, format: uri, maxLength: 2048 }
+        providerId: { type: string, format: uuid }
+        modelKey: { type: string, maxLength: 512, description: Required for tests and omitted for discoveries }
+    Page:
+      type: object
+      required: [page, pageSize, total, items, providerCount, enabledCount, providerKeys]
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        providerCount: { type: integer }
+        enabledCount: { type: integer }
+        providerKeys: { type: array, items: { type: string } }
+        items: { type: array, items: { $ref: '#/components/schemas/Provider' } }
+    Provider:
+      type: object
+      required: [providerId, providerKey, kind, displayName, enabled, config, revision, createdAt, updatedAt, hasKey]
+      properties:
+        providerKey: { type: string, maxLength: 128, pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' }
+        kind: { type: string, enum: [catalog, custom] }
+        displayName: { type: string, maxLength: 128 }
+        enabled: { type: boolean }
+        config: { $ref: '#/components/schemas/Config' }
+        providerId: { type: string, format: uuid }
+        revision: { type: integer, format: int64, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        hasKey: { type: boolean }
+    Change:
+      type: object
+      additionalProperties: false
+      required: [providerKey, kind, displayName, enabled, config, keyAction]
+      properties:
+        providerKey: { type: string, maxLength: 128, pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' }
+        kind: { type: string, enum: [catalog, custom] }
+        displayName: { type: string, maxLength: 128 }
+        enabled: { type: boolean }
+        config: { $ref: '#/components/schemas/Config' }
+        keyAction: { type: string, enum: [keep, replace, clear] }
+        apiKey: { type: string, writeOnly: true, maxLength: 8192, description: Required only for replace }
+        removedModelIds:
+          description: Existing model UUIDs explicitly removed by the administrator
+          type: array
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    Config:
+      type: object
+      required: [api, baseURL, models]
+      properties:
+        api: { type: string, enum: [openai-completions, openai-responses] }
+        baseURL: { type: string, format: uri, maxLength: 2048 }
+        retryPolicy: { $ref: '#/components/schemas/Retry' }
+        models: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Model' } }
+    Retry:
+      type: object
+      required: [mode]
+      properties:
+        mode: { type: string, enum: [normal, always] }
+        maxRetries: { type: integer, minimum: 0, maximum: 9007199254740991 }
+        retryableCodes: { type: array, minItems: 1, uniqueItems: true, items: { type: string } }
+        backoff:
+          type: object
+          properties:
+            initialDelayMs: { type: number, minimum: 0, exclusiveMinimum: true, maximum: 2147483647 }
+            maxDelayMs: { type: number, minimum: 0, exclusiveMinimum: true, maximum: 2147483647 }
+            jitterRatio: { type: number, minimum: 0, maximum: 1 }
+    Model:
+      type: object
+      required: [id, input, enabled]
+      properties:
+        uuid: { type: string, format: uuid, description: Keep on edits and omit for new models }
+        id: { type: string, minLength: 1, maxLength: 512 }
+        enabled: { type: boolean }
+        name: { type: string }
+        input: { type: array, minItems: 1, uniqueItems: true, items: { type: string, enum: [text, image] } }
+        contextWindow: { type: integer, minimum: 1, maximum: 9007199254740991 }
+        maxTokens: { type: integer, minimum: 1, maximum: 9007199254740991 }
+        reasoningEfforts:
+          type: object
+          additionalProperties: { type: string, nullable: true }
+        description: { type: string }
+        systemPromptUpdate: { type: string }
+        toolUpdate: { type: string }

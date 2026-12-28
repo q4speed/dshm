@@ -1,0 +1,61 @@
+openapi: 3.0.3
+info:
+  title: 1Panel DSH platform
+  version: 1.0.0
+paths:
+  /api/v1/health/live:
+    get:
+      operationId: liveness
+      description: Process health. No credentials or installation information.
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Healthy'
+  /api/v1/health/ready:
+    get:
+      operationId: readiness
+      description: Checks configured dependencies. PostgreSQL is optional only in development.
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Healthy'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  responses:
+    Healthy:
+      description: Available
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Health'
+          example: { status: ok }
+    Unavailable:
+      description: Configured dependency unavailable
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Failure'
+          example: { code: unavailable, requestId: "3d24ee99764942c8a1152318ad937e16" }
+  headers:
+    RequestID:
+      description: Unique request reference
+      schema: { type: string, pattern: '^[a-f0-9]{32}$' }
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [ok] }
+    Failure:
+      type: object
+      required: [code, requestId]
+      properties:
+        code: { type: string }
+        requestId: { type: string, pattern: '^[a-f0-9]{32}$' }

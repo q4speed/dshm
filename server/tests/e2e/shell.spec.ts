@@ -1,0 +1,92 @@
+import { readFileSync } from 'node:fs'
+import { expect, test } from '../../frontend/testkit/playwright'
+function entry() {
+  return '/' + readFileSync('../.local/e2e/console-entry', 'utf8').trim() + '/'
+}
+
+test('public and console assets remain separate', async ({ page, request }) => {
+  const response = await page.goto('/')
+  expect(response?.status()).toBe(200)
+  await expect(page.getByRole('heading', { name: '1Panel DSH' })).toBeVisible()
+  const brand = page.getByRole('img', { name: '1Panel DSH' })
+  await expect(brand).toHaveText('DSH')
+  await expect(brand.locator('img')).toHaveJSProperty('naturalWidth', 160)
+  expect(await page.content()).not.toContain(entry())
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+  for (const path of ['/admin', '/admin/', '/console.html'])
+    expect((await request.get(path)).status()).toBe(404)
+})
+
+test('navigation, header actions, route restore and offline assets', async ({ page, baseURL }) => {
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('request', (request) => {
+    if (!request.url().startsWith(baseURL + '/') && !request.url().startsWith('data:'))
+      errors.push('unexpected origin')
+  })
+  await page.goto(entry())
+  await expect(page.getByRole('heading', { name: '账号管理' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: '服务已连接' })).toBeVisible()
+  const links = page.getByRole('navigation').getByRole('link')
+  expect(await links.count()).toBeGreaterThanOrEqual(9)
+  for (const name of ['模型管理', '系统设置', '系统状态', '统计分析']) {
+    await page.getByRole('link', { name }).click()
+    await expect(page.getByRole('heading', { name })).toBeVisible()
+    await expect(page.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
+  }
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '统计分析' })).toBeVisible()
+  const sidebar = page.locator('aside#navigation')
+  const brand = sidebar.getByRole('img', { name: '1Panel DSH' })
+  await expect(brand).toHaveText('DSH')
+  await expect(brand).toHaveCSS('color', 'rgb(0, 94, 237)')
+  const collapse = sidebar.locator('footer').getByRole('button', { name: '收起侧栏' })
+  await expect(collapse).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByRole('banner').getByRole('button', { name: /侧栏/ })).toHaveCount(0)
+  const width = await page.locator('main').evaluate((el) => el.clientWidth)
+  await collapse.click()
+  const expand = sidebar.locator('footer').getByRole('button', { name: '展开侧栏' })
+  await expect(expand).toHaveAttribute('aria-expanded', 'false')
+  await expect(brand).toHaveText('')
+  await expect(brand.locator('img')).toHaveJSProperty('naturalWidth', 44)
+  expect(await page.locator('main').evaluate((el) => el.clientWidth)).toBeGreaterThan(width)
+  await page.getByRole('link', { name: '账号管理' }).click()
+  await expand.press('Enter')
+  await expect(brand).toHaveText('DSH')
+  await expect(collapse).toBeVisible()
+  const header = page.getByRole('banner')
+  await expect(header.getByRole('button', { name: /使用帮助|全屏/ })).toHaveCount(0)
+  await expect(header.getByRole('link', { name: '客户首页' })).toHaveAttribute('href', '/')
+  await page.goto(entry() + '#/not-a-page')
+  await page.getByRole('link', { name: '返回控制台' }).click()
+  await expect(page.getByRole('heading', { name: '账号管理' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('sidebar toggle stays accessible when navigation scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 420 })
+  await page.goto(entry())
+  const footer = page.locator('aside#navigation footer')
+  const collapse = footer.getByRole('button', { name: '收起侧栏' })
+  await expect(collapse).toBeInViewport({ ratio: 1 })
+  await page.getByRole('navigation').getByRole('link').last().scrollIntoViewIfNeeded()
+  await expect(collapse).toBeInViewport({ ratio: 1 })
+  await collapse.click()
+  await expect(footer.getByRole('button', { name: '展开侧栏' })).toBeInViewport({ ratio: 1 })
+})
+
+test('mobile keyboard and menu close', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(entry())
+  const button = page.getByRole('button', { name: '展开侧栏' })
+  await expect(page.getByRole('banner').getByRole('img', { name: '1Panel DSH' })).toBeVisible()
+  await button.click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: /侧栏/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(button).toBeFocused()
+  await button.click()
+  await page.getByRole('link', { name: '运行日志' }).click()
+  await expect(page.getByRole('heading', { name: '运行日志' })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
