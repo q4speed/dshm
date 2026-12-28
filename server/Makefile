@@ -87,7 +87,7 @@ e2e: build
 
 .PHONY: dev-accounts verify-accounts
 dev-accounts: build-frontend
-	$(GO) run ./scripts/devserver
+	$(GO) run ./scripts/devserver $(DEVSERVER_ARGS)
 
 verify-accounts: build
 	$(GO) test -tags 'dbverify webui' -count=1 -v -run '^TestDraft' ./scripts/dbdev ./tests/integration

@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -17,15 +18,17 @@ import (
 )
 
 func main() {
+	restart := flag.Bool("restart", false, "restart the existing development console on macOS")
+	flag.Parse()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := run(ctx); err != nil {
+	if err := run(ctx, *restart); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context) error {
+func run(ctx context.Context, restart bool) error {
 	cfg, err := config.Load(os.Getenv)
 	if err != nil {
 		return err
@@ -40,6 +43,11 @@ func run(ctx context.Context) error {
 	defer pool.Close()
 	if err := dbdev.Prepare(ctx, pool.ORM); err != nil {
 		return err
+	}
+	if restart {
+		if err := stopPrevious(ctx, cfg.Listen); err != nil {
+			return err
+		}
 	}
 	fmt.Println("使用已配置的 PostgreSQL 测试库，数据持久化保存，不写入升级记录。")
 	return app.ServeDevelopment(ctx, cfg, pool, slog.Default())
