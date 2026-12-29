@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"github.com/google/uuid"
 
 	"github.com/q4speed/1panel-dsh/server/backend/src/modules/system/domain"
 )
@@ -15,6 +16,7 @@ type Store interface {
 	TestResult(context.Context, domain.Actor, bool) error
 }
 type Vault interface {
+	SealExisting(string, []byte) ([]byte, error)
 	Seal(string, []byte) ([]byte, error)
 	Open([]byte, []byte) (string, error)
 }
@@ -42,8 +44,8 @@ func (s Service) SaveLogin(ctx context.Context, a domain.Actor, rev int64, x dom
 	}
 	return domain.FromDays(days, rev+1), err
 }
-func binding(m domain.Mail) []byte {
-	b, _ := json.Marshal([]any{m.Host, m.Port, m.Encryption, m.Username})
+func binding(m domain.Mail, id string) []byte {
+	b, _ := json.Marshal([]any{"v1", "system_setting", "mail", "smtp_password", id, "smtp-v1", m.Host, m.Port, m.Encryption, m.Username})
 	return b
 }
 func (s Service) mailView(m domain.StoredMail) domain.MailView {
@@ -81,23 +83,36 @@ func (s Service) SaveMail(ctx context.Context, a domain.Actor, rev int64, m doma
 	}
 	next := domain.StoredMail{Mail: m, Revision: rev + 1}
 	if m.Password != "" {
-		next.EncryptedPassword, err = s.Secrets.Seal(m.Password, binding(m))
+		next.SecretID = old.SecretID
+		if next.SecretID == "" || !m.SameRelay(old.Mail) {
+			id, e := uuid.NewV7()
+			if e != nil {
+				return domain.MailView{}, e
+			}
+			next.SecretID = id.String()
+		}
+		seal := s.Secrets.Seal
+		if old.SecretID != "" {
+			seal = s.Secrets.SealExisting
+		}
+		next.EncryptedPassword, err = seal(m.Password, binding(m, next.SecretID))
 		if err != nil {
 			return domain.MailView{}, err
 		}
 	} else if m.Username != "" {
+		next.SecretID = old.SecretID
 		next.EncryptedPassword = old.EncryptedPassword
 	}
 	next.Password = ""
 	err = s.Store.SaveMail(ctx, a, old, next)
 	return s.mailView(next), err
 }
-func (s Service) relay(m domain.Mail, encrypted []byte) (Sender, error) {
+func (s Service) relay(m domain.Mail, stored domain.StoredMail) (Sender, error) {
 	if m.Host == "" {
 		return nil, domain.Delivery
 	}
 	if m.Username != "" && m.Password == "" {
-		secret, err := s.Secrets.Open(encrypted, binding(m))
+		secret, err := s.Secrets.Open(stored.EncryptedPassword, binding(m, stored.SecretID))
 		if err != nil {
 			return nil, domain.Delivery
 		}
@@ -118,7 +133,7 @@ func (s Service) Sender(ctx context.Context) (Sender, error) {
 	if err != nil {
 		return nil, err
 	}
-	return s.relay(m.Mail, m.EncryptedPassword)
+	return s.relay(m.Mail, m)
 }
 func (s Service) TestMail(ctx context.Context, a domain.Actor, rev int64, m domain.Mail) error {
 	old, err := s.draft(ctx, rev, &m)
@@ -133,7 +148,7 @@ func (s Service) TestMail(ctx context.Context, a domain.Actor, rev int64, m doma
 		client, err = s.Sender(ctx)
 		recipient = s.Mailpit.TestRecipient
 	} else {
-		client, err = s.relay(m, old.EncryptedPassword)
+		client, err = s.relay(m, old)
 	}
 	if err == nil {
 		err = client.Send(ctx, recipient, "test", "")

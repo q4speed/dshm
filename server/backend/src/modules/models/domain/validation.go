@@ -210,5 +210,5 @@ func (c *Config) Reconcile(old []Model, removed []string) error {
 	return nil
 }
 func (p Provider) CanEnable() bool {
-	return (p.Kind == "custom" || p.HasKey) && slices.ContainsFunc(p.Config.Models, func(m Model) bool { return m.Enabled })
+	return ((p.Kind == "custom" && p.AuthMode == "none" && !p.HasKey) || (p.AuthMode == "apiKey" && p.HasKey)) && slices.ContainsFunc(p.Config.Models, func(m Model) bool { return m.Enabled })
 }

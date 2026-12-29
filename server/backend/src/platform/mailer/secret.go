@@ -12,4 +12,7 @@ func (v Vault) smtp() secrets.Vault { return secrets.Vault{Dir: v.Dir, Filename:
 func (v Vault) Seal(value string, binding []byte) ([]byte, error) {
 	return v.smtp().Seal(value, binding)
 }
+func (v Vault) SealExisting(value string, binding []byte) ([]byte, error) {
+	return v.smtp().SealExisting(value, binding)
+}
 func (v Vault) Open(value, binding []byte) (string, error) { return v.smtp().Open(value, binding) }

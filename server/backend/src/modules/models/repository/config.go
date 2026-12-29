@@ -9,8 +9,11 @@ type object = map[string]json.RawMessage
 
 // Preserve future fields already stored by a newer server without accepting
 // arbitrary fields from an API request. Match model objects by UUID, never index.
-func encodeConfig(old domain.Provider, next domain.Config) ([]byte, error) {
-	data, e := json.Marshal(next)
+func encodeConfig(old domain.Provider, next domain.Config, auth string) ([]byte, error) {
+	data, e := json.Marshal(struct {
+		domain.Config
+		Auth string `json:"authMode"`
+	}{next, auth})
 	if e != nil || len(old.Stored) == 0 {
 		return data, e
 	}

@@ -1,0 +1,3 @@
+- insert:
+    - id: onepanel-weekly
+      name: '@1panel/dsh-weekly'

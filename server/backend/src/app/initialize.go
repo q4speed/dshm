@@ -20,9 +20,9 @@ func interactiveTerminal() bool {
 func accountSchema(ctx context.Context, pool *database.Pool) error {
 	var ready bool
 	err := pool.ORM.WithContext(ctx).Raw(`SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='account_challenges' AND column_name IN ('is_code','failed_attempts','locked_until')) = 3 AND EXISTS(SELECT FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='account_setup_sessions' AND column_name='remember_me') AND EXISTS(SELECT FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='system_settings' AND column_name='setting_value' AND data_type='jsonb')
-        AND count(*) = 7 FROM pg_catalog.pg_tables
+        AND NOT EXISTS(SELECT FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='model_providers' AND column_name='api_key_ciphertext') AND count(*) = 11 FROM pg_catalog.pg_tables
 		WHERE schemaname = current_schema() AND tablename IN
-		('accounts','account_local_credentials','account_sessions','account_setup_sessions','account_challenges','audit_events','system_settings')`).Row().Scan(&ready)
+		('accounts','account_local_credentials','account_sessions','account_setup_sessions','account_challenges','audit_events','system_settings','managed_secrets','model_providers','extensions','extension_versions')`).Row().Scan(&ready)
 	if err != nil || !ready {
 		return errors.New("account schema unavailable or incomplete, check the database structure before starting")
 	}

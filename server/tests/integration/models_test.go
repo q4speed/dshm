@@ -95,7 +95,7 @@ func TestDraftModels(t *testing.T) {
 		t.Fatal("secret returned")
 	}
 	var payload, sealed []byte
-	if err := tx.Raw("SELECT config,api_key_ciphertext FROM model_providers WHERE id=?", id).Row().Scan(&payload, &sealed); err != nil || len(sealed) == 0 || strings.Contains(string(sealed), secret) || strings.Contains(string(payload), secret) {
+	if err := tx.Raw("SELECT config,ciphertext FROM model_providers p JOIN managed_secrets s ON s.owner_key=p.id::text AND s.owner_type='model_provider' AND s.slot='api_key' WHERE p.id=?", id).Row().Scan(&payload, &sealed); err != nil || len(sealed) == 0 || strings.Contains(string(sealed), secret) || strings.Contains(string(payload), secret) {
 		t.Fatal("plaintext storage", err)
 	}
 	probe := body{"providerId": id, "providerKey": "gateway", "kind": "custom", "api": c["api"], "baseURL": c["baseURL"], "keyAction": "keep"}

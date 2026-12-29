@@ -6,48 +6,15 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/q4speed/1panel-dsh/server/backend/src/modules/models/domain"
+	"github.com/q4speed/1panel-dsh/server/backend/src/platform/httpx"
 	"io"
 	"net"
 	"net/http"
-	"net/netip"
 	"strings"
 	"time"
 )
 
-// The administrator can configure private gateways. Check the resolved socket
-// address (including after DNS resolution) and never forward credentials on redirects.
-func upstreamClient() *http.Client {
-	d := net.Dialer{Timeout: 4 * time.Second}
-	tr := http.DefaultTransport.(*http.Transport).Clone()
-	tr.Proxy = nil
-	tr.MaxResponseHeaderBytes = 64 << 10
-	tr.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
-		host, port, e := net.SplitHostPort(addr)
-		if e != nil {
-			return nil, e
-		}
-		ips, e := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
-		if e != nil {
-			return nil, e
-		}
-		for _, ip := range ips {
-			ip = ip.Unmap()
-			if !ip.IsGlobalUnicast() || ip.IsLoopback() || ip == netip.MustParseAddr("100.100.100.200") {
-				continue
-			}
-			c, err := d.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
-			if err == nil {
-				return c, nil
-			}
-			e = err
-		}
-		if e == nil {
-			e = domain.Failure("endpoint_blocked")
-		}
-		return nil, e
-	}
-	return &http.Client{Transport: tr, Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-}
+func upstreamClient() *http.Client { return httpx.UpstreamClient() }
 
 type Gateway struct{ Client *http.Client }
 
@@ -147,7 +114,7 @@ func (g Gateway) Call(ctx context.Context, p domain.Probe, key string) (out doma
 }
 
 func networkError(e error) error {
-	if errors.Is(e, domain.Failure("endpoint_blocked")) {
+	if errors.Is(e, httpx.ErrEndpointBlocked) {
 		return domain.Failure("endpoint_blocked")
 	}
 	var n net.Error

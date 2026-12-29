@@ -2,7 +2,7 @@
 import { ElButton } from 'element-plus'
 defineProps<{
   label: string
-  kind?: 'primary' | 'danger' | 'default'
+  kind?: 'primary' | 'danger' | 'default' | 'link'
   busy?: boolean
   disabled?: boolean
   submit?: boolean
@@ -10,8 +10,9 @@ defineProps<{
 </script>
 <template>
   <ElButton
-    class="action"
-    :type="kind ?? 'default'"
+    :class="{ action: kind !== 'link' }"
+    :link="kind === 'link'"
+    :type="kind === 'link' ? 'primary' : (kind ?? 'default')"
     :native-type="submit ? 'submit' : 'button'"
     :disabled="disabled || busy"
     :loading="busy"

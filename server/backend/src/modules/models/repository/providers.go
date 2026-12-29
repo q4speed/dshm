@@ -10,22 +10,21 @@ import (
 
 	"github.com/q4speed/1panel-dsh/server/backend/src/modules/models/domain"
 	"github.com/q4speed/1panel-dsh/server/backend/src/platform/audit"
+	"github.com/q4speed/1panel-dsh/server/backend/src/platform/database"
 	"gorm.io/gorm"
 )
 
 type Store struct{ DB *gorm.DB }
 
 const columns = `id,provider_key,kind,coalesce(display_name,''),enabled,config,
- api_key_ciphertext IS NOT NULL,revision,created_at,updated_at`
+ EXISTS(SELECT FROM managed_secrets WHERE owner_type='model_provider' AND owner_key=model_providers.id::text AND slot='api_key'),
+ config->>'authMode',revision,created_at,updated_at`
 
 type scanner interface{ Scan(...any) error }
 
-func read(row scanner, secret bool) (p domain.Provider, err error) {
+func read(row scanner) (p domain.Provider, err error) {
 	var data []byte
-	fields := []any{&p.ID, &p.Key, &p.Kind, &p.Name, &p.Enabled, &data, &p.HasKey, &p.Revision, &p.Created, &p.Updated}
-	if secret {
-		fields = append(fields, &p.Cipher, &p.KeyID)
-	}
+	fields := []any{&p.ID, &p.Key, &p.Kind, &p.Name, &p.Enabled, &data, &p.HasKey, &p.AuthMode, &p.Revision, &p.Created, &p.Updated}
 	if err = row.Scan(fields...); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			err = domain.NotFound
@@ -36,19 +35,34 @@ func read(row scanner, secret bool) (p domain.Provider, err error) {
 	err = json.Unmarshal(data, &p.Config)
 	return
 }
+func owner(id string) database.SecretOwner {
+	return database.SecretOwner{Type: "model_provider", Key: id}
+}
 func lookup(db *gorm.DB, id string, secret, lock bool) (domain.Provider, error) {
-	fields := columns
 	clause := ""
-	if secret {
-		fields += ",api_key_ciphertext,coalesce(encryption_key_id,'')"
-	}
 	if lock {
 		clause = " FOR UPDATE"
 	}
-	return read(db.Raw("SELECT "+fields+" FROM model_providers WHERE id=?"+clause, id).Row(), secret)
+	p, err := read(db.Raw("SELECT "+columns+" FROM model_providers WHERE id=?"+clause, id).Row())
+	if err != nil || !secret {
+		return p, err
+	}
+	values, err := owner(p.ID).Read(db)
+	if err != nil {
+		return p, err
+	}
+	v := values["api_key"]
+	p.SecretID, p.Cipher, p.KeyID = v.ID, v.Ciphertext, v.EncryptionKeyID
+	p.HasKey = v.ID != ""
+	return p, nil
 }
-func (s Store) Get(ctx context.Context, id string, secret bool) (domain.Provider, error) {
-	return lookup(s.DB.WithContext(ctx), id, secret, false)
+func (s Store) Get(ctx context.Context, id string, secret bool) (p domain.Provider, err error) {
+	db := s.DB.WithContext(ctx)
+	if !secret {
+		return lookup(db, id, false, false)
+	}
+	err = db.Transaction(func(tx *gorm.DB) error { var e error; p, e = lookup(tx, id, true, false); return e }, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	return
 }
 
 func (s Store) List(ctx context.Context, f domain.Filter) (out domain.List, err error) {
@@ -106,7 +120,7 @@ func (s Store) List(ctx context.Context, f domain.Filter) (out domain.List, err 
 		}
 		defer rows.Close()
 		for rows.Next() {
-			p, e := read(rows, false)
+			p, e := read(rows)
 			if e != nil {
 				return e
 			}
@@ -131,6 +145,9 @@ func (s Store) Write(ctx context.Context, a domain.Actor, action, id string, rev
 			}
 		}
 		if action == "delete" {
+			if e = owner(old.ID).Delete(tx); e != nil {
+				return e
+			}
 			if e = tx.Exec("DELETE FROM model_providers WHERE id=? AND revision=?", id, rev).Error; e != nil {
 				return e
 			}
@@ -138,7 +155,7 @@ func (s Store) Write(ctx context.Context, a domain.Actor, action, id string, rev
 		}
 		// Never silently regenerate the installation key after restoring a database.
 		if action == "create" || action == "update" {
-			if e = tx.Raw("SELECT EXISTS (SELECT FROM model_providers WHERE api_key_ciphertext IS NOT NULL)").Row().Scan(&old.KeyInUse); e != nil {
+			if e = tx.Raw("SELECT EXISTS (SELECT FROM managed_secrets WHERE owner_type='model_provider')").Row().Scan(&old.KeyInUse); e != nil {
 				return e
 			}
 		}
@@ -150,23 +167,35 @@ func (s Store) Write(ctx context.Context, a domain.Actor, action, id string, rev
 			return nil
 		}
 		keyChanged := !reflect.DeepEqual(old.Cipher, p.Cipher)
-		data, e := encodeConfig(old, p.Config)
+		data, e := encodeConfig(old, p.Config, p.AuthMode)
 		if e != nil {
 			return e
 		}
 		if id == "" {
-			p, e = read(tx.Raw(`INSERT INTO model_providers(id,provider_key,kind,display_name,enabled,config,api_key_ciphertext,encryption_key_id)
- VALUES(?,?,?,NULLIF(?,''),?,?::jsonb,?,NULLIF(?,'')) ON CONFLICT (provider_key) DO NOTHING RETURNING `+columns,
-				p.ID, p.Key, p.Kind, p.Name, p.Enabled, string(data), p.Cipher, p.KeyID).Row(), false)
-			if errors.Is(e, domain.NotFound) {
+			res := tx.Exec(`INSERT INTO model_providers(id,provider_key,kind,display_name,enabled,config)
+ VALUES(?,?,?,NULLIF(?,''),?,?::jsonb) ON CONFLICT (provider_key) DO NOTHING`, p.ID, p.Key, p.Kind, p.Name, p.Enabled, string(data))
+			if res.Error != nil {
+				return res.Error
+			}
+			if res.RowsAffected != 1 {
 				return domain.Taken
 			}
 		} else {
-			// Keep ciphertext out of RETURNING. Capture the change before replacing the local record.
-			p, e = read(tx.Raw(`UPDATE model_providers SET display_name=NULLIF(?,''),enabled=?,config=?::jsonb,
- api_key_ciphertext=?,encryption_key_id=NULLIF(?,''),revision=revision+1,updated_at=clock_timestamp()
- WHERE id=? AND revision=? RETURNING `+columns, p.Name, p.Enabled, string(data), p.Cipher, p.KeyID, id, rev).Row(), false)
+			res := tx.Exec(`UPDATE model_providers SET display_name=NULLIF(?,''),enabled=?,config=?::jsonb,
+ revision=revision+1,updated_at=clock_timestamp() WHERE id=? AND revision=?`, p.Name, p.Enabled, string(data), id, rev)
+			if res.Error != nil {
+				return res.Error
+			}
+			if res.RowsAffected != 1 {
+				return domain.Stale
+			}
 		}
+		if keyChanged {
+			if e = owner(p.ID).Replace(tx, old.SecretID, database.Secret{ID: p.SecretID, Slot: "api_key", Ciphertext: p.Cipher, EncryptionKeyID: p.KeyID}); e != nil {
+				return e
+			}
+		}
+		p, e = lookup(tx, p.ID, false, false)
 		if e != nil {
 			return e
 		}

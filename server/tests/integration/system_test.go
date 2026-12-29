@@ -105,8 +105,9 @@ func TestDraftSettings(t *testing.T) {
 	if err := tx.Raw(`SELECT NOT EXISTS(SELECT FROM audit_events WHERE changes::text LIKE '%test-only-password%')
  AND NOT jsonb_exists(setting_value,'password') AND NOT jsonb_exists(setting_value,'publicUrl')
  AND setting_value::text NOT LIKE '%test-only-password%'
- AND length(decode(setting_value->>'encryptedPassword','base64'))>0
- AND decode(setting_value->>'encryptedPassword','base64')<>convert_to('test-only-password','UTF8')
+ AND NOT jsonb_exists(setting_value,'encryptedPassword')
+ AND EXISTS(SELECT FROM managed_secrets WHERE owner_type='system_setting' AND owner_key='mail' AND slot='smtp_password'
+ AND octet_length(ciphertext)>0 AND ciphertext<>convert_to('test-only-password','UTF8'))
  FROM system_settings WHERE setting_key='mail' `).Row().Scan(&ok); err != nil || !ok {
 		t.Fatal("unexpected plaintext", err)
 	}
@@ -157,7 +158,7 @@ func TestDraftSettingsDocuments(t *testing.T) {
 	var valid bool
 	err = tx.Raw(`SELECT count(*)=3 AND bool_and(CASE setting_key
  WHEN 'login' THEN revision=9 AND setting_value='{"permanent":true,"days":null,"future":{"flag":true}}'::jsonb
- WHEN 'mail' THEN revision=3 AND setting_value @> '{"later":"keep","encryptedPassword":null,"username":""}'::jsonb
+ WHEN 'mail' THEN revision=3 AND setting_value @> '{"later":"keep","username":""}'::jsonb AND NOT EXISTS(SELECT FROM managed_secrets WHERE owner_type='system_setting')
  WHEN 'future' THEN revision=4 AND setting_value='{"example":true}'::jsonb
  ELSE false END) FROM system_settings`).Row().Scan(&valid)
 	if err != nil || !valid {

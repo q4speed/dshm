@@ -4,7 +4,9 @@ package repository
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"errors"
+	"github.com/q4speed/1panel-dsh/server/backend/src/platform/database"
 
 	"github.com/q4speed/1panel-dsh/server/backend/src/modules/system/domain"
 	"github.com/q4speed/1panel-dsh/server/backend/src/platform/audit"
@@ -72,16 +74,38 @@ func (s Store) SaveLogin(ctx context.Context, a domain.Actor, expected int64, da
 	})
 }
 
-func (s Store) Mail(ctx context.Context) (domain.StoredMail, error) {
+var mailOwner = database.SecretOwner{Type: "system_setting", Key: mailKey}
+
+func (s Store) Mail(ctx context.Context) (m domain.StoredMail, err error) {
+	err = s.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var e error
+		m, e = readMail(tx)
+		return e
+	}, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	return
+}
+func readMail(tx *gorm.DB) (domain.StoredMail, error) {
 	var doc mailDocument
-	rev, found, err := readDocument(s.DB.WithContext(ctx), mailKey, &doc)
+	rev, found, err := readDocument(tx, mailKey, &doc)
 	if err != nil {
 		return domain.StoredMail{}, err
 	}
 	if !found {
 		return domain.StoredMail{Mail: domain.Mail{Encryption: "STARTTLS"}, Revision: rev}, nil
 	}
-	return doc.stored(rev)
+	m := domain.Mail{Host: doc.Host, Port: doc.Port, Encryption: doc.Encryption, Sender: doc.Sender, Username: doc.Username}
+	if e := m.Validate(); e != nil {
+		return domain.StoredMail{}, errors.New("invalid stored mail settings")
+	}
+	vals, err := mailOwner.Read(tx)
+	if err != nil {
+		return domain.StoredMail{}, err
+	}
+	v := vals["smtp_password"]
+	if (v.ID != "") != (m.Username != "") || v.ID != "" && v.EncryptionKeyID != "smtp-v1" {
+		return domain.StoredMail{}, domain.Delivery
+	}
+	return domain.StoredMail{Mail: m, Revision: rev, EncryptedPassword: v.Ciphertext, SecretID: v.ID}, nil
 }
 
 func (s Store) SaveMail(ctx context.Context, a domain.Actor, old, m domain.StoredMail) error {
@@ -106,6 +130,9 @@ func (s Store) SaveMail(ctx context.Context, a domain.Actor, old, m domain.Store
 			fields = append(fields, "sender")
 		}
 		if !bytes.Equal(m.EncryptedPassword, old.EncryptedPassword) {
+			if err := mailOwner.Replace(tx, old.SecretID, database.Secret{Slot: "smtp_password", ID: m.SecretID, Ciphertext: m.EncryptedPassword, EncryptionKeyID: "smtp-v1"}); err != nil {
+				return err
+			}
 			fields = append(fields, "password")
 		}
 		return audit.Settings(tx, a.Request, a.ID, "mail_settings", "update", "success", map[string]any{"fields": fields})

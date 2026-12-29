@@ -13,6 +13,8 @@ import EmailPasswordForm from '@/components/forms/EmailPasswordForm.vue'
 import StatusText from '@/components/data/StatusText.vue'
 import RowActions from '@/components/actions/RowActions.vue'
 import FormDialog from '@/components/forms/FormDialog.vue'
+import IconPicker from '@/components/icons/IconPicker.vue'
+import type { Preset } from '@/components/icons/catalog'
 import { Eye } from 'lucide-vue-next'
 import { nextTick } from 'vue'
 
@@ -111,6 +113,32 @@ it('blocks disabled actions and keeps their positions', async () => {
   expect(wrapper.emitted('action')).toBeUndefined()
   wrapper.unmount()
 })
+it('keeps each icon draft local until its own confirmation', async () => {
+  const fallback: Preset = { type: 'preset', name: 'mail', color: 'sky' }
+  const form = mount(
+    {
+      render: () => [
+        h(IconPicker, { id: 'first-icon', fallback }),
+        h(IconPicker, { id: 'second-icon', fallback }),
+      ],
+    },
+    { global: { ...global, stubs: { teleport: true } } },
+  )
+  const [first, second] = form.findAllComponents(IconPicker)
+  await form.get('#first-icon').trigger('click')
+  await nextTick()
+  await form.get('[aria-label="知识库"]').trigger('click')
+  await form.get('[aria-label="紫色"]').trigger('click')
+  expect(first!.emitted('update:modelValue')).toBeUndefined()
+  await form.get('.el-dialog__footer .el-button--primary.action').trigger('click')
+  expect(first!.emitted('update:modelValue')).toEqual([
+    [{ type: 'preset', name: 'library', color: 'violet' }],
+  ])
+  expect(second!.emitted('update:modelValue')).toBeUndefined()
+  expect(fallback).toEqual({ type: 'preset', name: 'mail', color: 'sky' })
+  form.unmount()
+})
+
 it('prevents duplicate confirmations while busy', async () => {
   const wrapper = mount(FormDialog, {
     props: { modelValue: true, title: '示例', busy: true },

@@ -9,6 +9,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     readonly requestId?: string,
+    readonly field?: string,
   ) {
     super(code)
   }
@@ -63,7 +64,12 @@ export async function request<T>(
       !path.endsWith('/setup')
     )
       window.dispatchEvent(new Event('dsh:unauthorized'))
-    if (failure(data)) throw new ApiError(status, data.code, data.requestId)
+    if (failure(data)) {
+      const fields = 'fieldErrors' in data ? data.fieldErrors : undefined
+      const first = Array.isArray(fields) ? fields[0] : undefined
+      const field = record(first) && typeof first.field === 'string' ? first.field : undefined
+      throw new ApiError(status, data.code, data.requestId, field)
+    }
     throw new ApiError(status, status ? 'unexpected_response' : 'network_error')
   }
 }

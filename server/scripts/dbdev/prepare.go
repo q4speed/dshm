@@ -61,23 +61,7 @@ func prepareEmpty(tx *gorm.DB) error {
 		if err := ensureEmailOwnership(tx); err != nil {
 			return err
 		}
-		var present bool
-		if err := tx.Raw("SELECT to_regclass('model_providers') IS NOT NULL").Row().Scan(&present); err != nil || present {
-			return err
-		}
-		// Apply only the additive model draft to an existing development installation.
-		statements, err := Statements()
-		if err != nil {
-			return err
-		}
-		for _, sql := range statements {
-			if strings.HasPrefix(sql, "CREATE TABLE model_providers ") || strings.HasPrefix(sql, "CREATE INDEX model_providers_") {
-				if err := tx.Exec(sql).Error; err != nil {
-					return err
-				}
-			}
-		}
-		return nil
+		return ensureModules(tx)
 	}
 	statements, err := Statements()
 	if err != nil {
@@ -109,4 +93,29 @@ func ensureEmailOwnership(tx *gorm.DB) error {
 	}
 	return tx.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS accounts_pending_email_uidx
 		ON accounts (lower(pending_email)) WHERE pending_email IS NOT NULL`).Error
+}
+
+// Add new module tables to unversioned development databases without replacing data.
+func ensureModules(tx *gorm.DB) error {
+	statements, err := Statements()
+	if err != nil {
+		return err
+	}
+	for _, table := range []string{"managed_secrets", "model_providers", "extensions", "extension_versions"} {
+		var present bool
+		if err := tx.Raw("SELECT to_regclass(?) IS NOT NULL", table).Row().Scan(&present); err != nil {
+			return err
+		}
+		if present {
+			continue
+		}
+		for _, sql := range statements {
+			if strings.HasPrefix(sql, "CREATE TABLE "+table+" ") || strings.Contains(sql, " ON "+table+" (") {
+				if err := tx.Exec(sql).Error; err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return nil
 }

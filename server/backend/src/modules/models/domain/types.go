@@ -72,6 +72,8 @@ type Provider struct {
 	Created  time.Time       `json:"createdAt"`
 	Updated  time.Time       `json:"updatedAt"`
 	Stored   json.RawMessage `json:"-"`
+	SecretID string          `json:"-"`
+	AuthMode string          `json:"-"`
 	Cipher   []byte          `json:"-"`
 	KeyID    string          `json:"-"`
 }

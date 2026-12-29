@@ -1,0 +1,244 @@
+openapi: 3.0.3
+info: { title: 1Panel DSH extension administration, version: 1.0.0 }
+security:
+  - console: []
+paths:
+  /api/v1/admin/extensions/items:
+    get:
+      operationId: listExtensions
+      responses:
+        '200':
+          description: Current catalog, excluding package bodies
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Extension' } }
+                  total: { type: integer }
+        default: { $ref: '#/components/responses/Failure' }
+  /api/v1/admin/extensions/items/{extensionId}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      operationId: getExtension
+      responses:
+        '200':
+          description: Current version including skill files
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Extension' }
+        default: { $ref: '#/components/responses/Failure' }
+    patch:
+      operationId: setExtensionEnabled
+      parameters:
+        - { $ref: '#/components/parameters/Request' }
+        - { $ref: '#/components/parameters/Revision' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        default: { $ref: '#/components/responses/Failure' }
+    delete:
+      operationId: deleteExtension
+      parameters:
+        - { $ref: '#/components/parameters/Request' }
+        - { $ref: '#/components/parameters/Revision' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        default: { $ref: '#/components/responses/Failure' }
+  /api/v1/admin/extensions/connectors:
+    post:
+      operationId: createConnector
+      parameters:
+        - { $ref: '#/components/parameters/Request' }
+      requestBody: { $ref: '#/components/requestBodies/Connector' }
+      responses:
+        '200': { $ref: '#/components/responses/Saved' }
+        default: { $ref: '#/components/responses/Failure' }
+  /api/v1/admin/extensions/connectors/{extensionId}:
+    put:
+      operationId: editConnector
+      parameters:
+        - { $ref: '#/components/parameters/Request' }
+        - { $ref: '#/components/parameters/Id' }
+        - { $ref: '#/components/parameters/Revision' }
+      requestBody: { $ref: '#/components/requestBodies/Connector' }
+      responses:
+        '200': { $ref: '#/components/responses/Saved' }
+        default: { $ref: '#/components/responses/Failure' }
+  /api/v1/admin/extensions/imports:
+    post:
+      operationId: importExtension
+      description: Confirmation after local preview. Supply extensionId and If-Match together for upgrades.
+      parameters:
+        - { $ref: '#/components/parameters/Request' }
+        - { $ref: '#/components/parameters/Existing' }
+        - { $ref: '#/components/parameters/ExistingRevision' }
+        - { name: kind, in: query, required: true, schema: { type: string, enum: [skill, plugin] } }
+        - { name: nativeKey, in: query, required: true, schema: { type: string } }
+        - { name: version, in: query, required: true, schema: { type: string } }
+        - { name: folder, in: query, schema: { type: boolean, default: false } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              description: Each part name is the relative file path, or the archive filename for plugins.
+              type: object
+              additionalProperties: { type: string, format: binary }
+      responses:
+        '200': { $ref: '#/components/responses/Saved' }
+        default: { $ref: '#/components/responses/Failure' }
+  /api/v1/admin/extensions/tests:
+    post:
+      operationId: testConnector
+      parameters:
+        - { $ref: '#/components/parameters/Request' }
+        - { $ref: '#/components/parameters/Existing' }
+        - { $ref: '#/components/parameters/ExistingRevision' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Probe' }
+      responses:
+        '200':
+          description: MCP tool names, no tool execution
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tools]
+                properties:
+                  authorizationRequired: { type: boolean, description: OAuth challenge received. Complete user authorization in DSH. }
+                  tools: { type: array, items: { type: string } }
+        default: { $ref: '#/components/responses/Failure' }
+components:
+  securitySchemes:
+    console: { type: apiKey, in: cookie, name: dsh_console }
+  parameters:
+    Request: { name: X-DSH-Request, in: header, required: true, schema: { type: string, enum: ['1'] } }
+    Revision: { name: If-Match, in: header, required: true, schema: { type: string } }
+    ExistingRevision: { name: If-Match, in: header, description: Required when extensionId is supplied, schema: { type: string } }
+    Existing: { name: extensionId, in: query, schema: { type: string, format: uuid } }
+    Id: { name: extensionId, in: path, required: true, schema: { type: string, format: uuid } }
+  requestBodies:
+    Connector:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Probe'
+              - type: object
+                required: [displayName, description]
+                properties:
+                  displayName: { type: string, minLength: 1, maxLength: 128 }
+                  description: { type: string, minLength: 1, maxLength: 2048 }
+                  icon: { $ref: '#/components/schemas/Icon' }
+  responses:
+    Failure:
+      description: Request rejected
+      content:
+        application/json:
+          schema: { $ref: '../platform.yaml#/components/schemas/Failure' }
+    Success:
+      description: Applied
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ok]
+            properties:
+              ok: { type: boolean }
+    Saved:
+      description: Resource identity
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [extensionId]
+            properties:
+              extensionId: { type: string, format: uuid }
+  schemas:
+    Probe:
+      type: object
+      required: [nativeKey, config]
+      properties:
+        nativeKey: { type: string, pattern: '^[a-zA-Z0-9_-]{1,32}$' }
+        config: { $ref: '#/components/schemas/Mcp' }
+        secrets:
+          type: object
+          writeOnly: true
+          description: Values keyed by local reference. Only tests accept temporary user inputs.
+          additionalProperties: { type: string }
+    Mcp:
+      type: object
+      required: [transport]
+      properties:
+        transport: { type: string, enum: [streamable-http, stdio] }
+        url: { type: string, format: uri }
+        auth: { type: string, enum: [none, token, oauth] }
+        headers: { type: object, additionalProperties: { type: string } }
+        oauth:
+          type: object
+          properties:
+            clientId: { type: string }
+            scope: { type: string }
+            requestTimeoutMs: { type: integer, minimum: 1 }
+            authorizationTimeoutMs: { type: integer, minimum: 1 }
+        command: { type: string }
+        args: { type: array, items: { type: string } }
+        env: { type: object, additionalProperties: { type: string } }
+        cwd: { type: string }
+        credentialSources: { type: object, additionalProperties: { type: string, enum: [admin, user] } }
+        toolLoading: { type: string, enum: [eager, on-demand] }
+        startupTimeoutMs: { type: integer, minimum: 1 }
+        toolCallTimeoutMs: { type: integer, minimum: 1 }
+        closeTimeoutMs: { type: integer, minimum: 1 }
+        reconnect:
+          type: object
+          properties:
+            enabled: { type: boolean }
+            initialDelayMs: { type: integer, minimum: 1 }
+            maxDelayMs: { type: integer, minimum: 1 }
+            maxAttempts: { type: integer, minimum: 1 }
+    Icon:
+      type: object
+      required: [type]
+      properties:
+        type: { type: string, enum: [preset, upload] }
+        name: { type: string }
+        color: { type: string }
+        src: { type: string, description: Cropped PNG data URL }
+    Extension:
+      type: object
+      required: [extensionId, versionId, revision, nativeKey, kind, origin, enabled, version, displayName, description, config, publishedAt, sizeBytes, clientVersionRange]
+      properties:
+        extensionId: { type: string, format: uuid }
+        versionId: { type: string, format: uuid }
+        revision: { type: integer, minimum: 1 }
+        kind: { type: string, enum: [skill, connector, plugin] }
+        origin: { type: string, enum: [custom, builtin, preinstalled, imported] }
+        nativeKey: { type: string }
+        enabled: { type: boolean }
+        version: { type: string }
+        displayName: { type: string }
+        description: { type: string }
+        publishedAt: { type: integer, description: Unix seconds }
+        clientVersionRange: { type: string }
+        sizeBytes: { type: integer }
+        icon: { $ref: '#/components/schemas/Icon' }
+        filename: { type: string }
+        config: { type: object, additionalProperties: true }
+        configuredSlots: { type: array, items: { type: string } }
+        files: { type: object, additionalProperties: { type: string } }

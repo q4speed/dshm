@@ -58,24 +58,15 @@ func saveDocument(tx *gorm.DB, key string, expected int64, patch any) error {
 	return nil
 }
 
-// Only the encrypted bytes are serializable. API password fields never belong
-// to the persisted document. Encoding/json uses Base64 for []byte.
+// The mail document contains only non-secret fields.
 type mailDocument struct {
-	Host              string `json:"host"`
-	Port              int    `json:"port"`
-	Encryption        string `json:"encryption"`
-	Sender            string `json:"sender"`
-	Username          string `json:"username"`
-	EncryptedPassword []byte `json:"encryptedPassword"`
+	Host       string `json:"host"`
+	Port       int    `json:"port"`
+	Encryption string `json:"encryption"`
+	Sender     string `json:"sender"`
+	Username   string `json:"username"`
 }
 
 func mailFields(m domain.StoredMail) mailDocument {
-	return mailDocument{Host: m.Host, Port: m.Port, Encryption: m.Encryption, Sender: m.Sender, Username: m.Username, EncryptedPassword: m.EncryptedPassword}
-}
-func (d mailDocument) stored(rev int64) (domain.StoredMail, error) {
-	m := domain.Mail{Host: d.Host, Port: d.Port, Encryption: d.Encryption, Sender: d.Sender, Username: d.Username}
-	if err := m.Validate(); err != nil || (m.Username == "") != (len(d.EncryptedPassword) == 0) {
-		return domain.StoredMail{}, errors.New("invalid stored mail settings")
-	}
-	return domain.StoredMail{Mail: m, Revision: rev, EncryptedPassword: d.EncryptedPassword}, nil
+	return mailDocument{Host: m.Host, Port: m.Port, Encryption: m.Encryption, Sender: m.Sender, Username: m.Username}
 }

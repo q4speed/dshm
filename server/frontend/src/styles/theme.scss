@@ -113,6 +113,33 @@ button.action,
 .el-button + .el-button {
   margin-left: 0;
 }
+.el-dialog.panel-dialog {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  .el-dialog__header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .el-dialog__headerbtn {
+    top: 6px;
+    right: 6px;
+  }
+  .el-dialog__title,
+  h3 {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .el-dialog__body {
+    padding: 22px 24px;
+    max-height: calc(100dvh - 180px);
+    overflow: auto;
+  }
+  .el-dialog__footer {
+    border-top: 1px solid var(--line);
+    padding: 16px 24px;
+  }
+}
 // Element Plus footers can contain buttons directly or in a single group.
 .el-dialog__footer,
 .el-dialog__footer > :is(div, span) {

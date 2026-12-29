@@ -142,7 +142,11 @@ func serve(ctx context.Context, cfg config.Config, pool *database.Pool, opts Opt
 				log.Info("development email restricted to Mailpit", "host", cfg.DevMail.Host, "port", cfg.DevMail.Port)
 			}
 		}
-		opts.Modules = append(modules(pool, cfg.StateDir), settings.Routes())
+		features, err := modules(ctx, pool, cfg.StateDir)
+		if err != nil {
+			return err
+		}
+		opts.Modules = append(features, settings.Routes())
 		opts.Identity = identity.New(pool.ORM, cfg.StateDir, system.Retention, func(ctx context.Context) (service.Sender, error) {
 			return settings.Service.Sender(ctx)
 		})

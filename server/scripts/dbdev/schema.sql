@@ -120,8 +120,26 @@ CREATE INDEX account_sessions_expiry_idx ON account_sessions (expires_at) WHERE 
 CREATE TABLE system_settings (
     setting_key varchar(128) PRIMARY KEY CHECK (setting_key ~ '^[a-z][a-z0-9_.-]*$'),
     setting_value jsonb NOT NULL CHECK (jsonb_typeof(setting_value) = 'object'),
+    CHECK (setting_key <> 'mail' OR NOT jsonb_exists_any(setting_value, ARRAY['password','encryptedPassword'])),
     revision bigint NOT NULL DEFAULT 1 CHECK (revision > 0),
     updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+
+-- Encrypted service credentials. The owning module serializes writes on its resource.
+CREATE TABLE managed_secrets (
+    id uuid PRIMARY KEY,
+    owner_type text NOT NULL,
+    owner_key text NOT NULL,
+    slot text NOT NULL CHECK (btrim(slot) <> ''),
+    ciphertext bytea NOT NULL CHECK (octet_length(ciphertext)>0),
+    encryption_key_id text NOT NULL CHECK (btrim(encryption_key_id)<>''),
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (owner_type,owner_key,slot),
+    CHECK (owner_type='system_setting' OR owner_key ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
+    CHECK ((owner_type='system_setting' AND owner_key='mail' AND slot='smtp_password') OR
+           (owner_type='model_provider' AND slot='api_key') OR
+           (owner_type='connector' AND (slot='bearer' OR slot ~ '^(header|env):.+$')))
 );
 
 -- Enterprise models. One aggregate per provider, including disabled models.
@@ -136,14 +154,46 @@ CREATE TABLE model_providers (
         AND (config ->> 'api' IN ('openai-completions','openai-responses')) IS TRUE
         AND (length(config ->> 'baseURL') > 0) IS TRUE
         AND NOT (config ?| ARRAY['apiKey','apiKeyEnv','hasKey'])),
-    api_key_ciphertext bytea CHECK (octet_length(api_key_ciphertext) > 0),
-    encryption_key_id text CHECK (btrim(encryption_key_id) <> ''),
+    CHECK ((config->>'authMode'='apiKey' OR (kind='custom' AND config->>'authMode'='none')) IS TRUE),
     enabled boolean NOT NULL,
     revision bigint NOT NULL DEFAULT 1 CHECK (revision > 0),
     created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-    CHECK ((api_key_ciphertext IS NULL) = (encryption_key_id IS NULL)),
-    CHECK (NOT enabled OR (kind = 'custom' OR api_key_ciphertext IS NOT NULL)),
     CHECK (NOT enabled OR config -> 'models' @> '[{"enabled":true}]'::jsonb)
 );
 CREATE INDEX model_providers_updated_idx ON model_providers (updated_at DESC, id DESC);
+
+-- The directory points to the current immutable package or the single live MCP revision.
+CREATE TABLE extensions (
+    id uuid PRIMARY KEY,
+    kind text NOT NULL CHECK (kind IN ('skill','plugin','connector')),
+    origin text NOT NULL CHECK (origin IN ('builtin','preinstalled','imported','custom')),
+    native_key text NOT NULL CHECK (btrim(native_key) <> ''),
+    enabled boolean NOT NULL,
+    current_version text NOT NULL CHECK (btrim(current_version) <> ''),
+    revision bigint NOT NULL DEFAULT 1 CHECK (revision > 0),
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    CHECK (origin='builtin' OR origin='custom' AND kind='connector' OR
+           origin='preinstalled' AND kind='plugin' OR origin='imported' AND kind IN ('skill','plugin')),
+    CHECK (enabled OR kind='connector' OR origin='imported'),
+    CHECK (kind <> 'connector' OR current_version ~ '^[1-9][0-9]*$')
+);
+CREATE UNIQUE INDEX extensions_key_uidx ON extensions (kind, (CASE WHEN kind='connector' THEN upper(replace(native_key,'-','_') COLLATE "C") ELSE native_key END));
+CREATE INDEX extensions_updated_idx ON extensions (kind, updated_at DESC, id DESC);
+
+CREATE TABLE extension_versions (
+    id uuid PRIMARY KEY,
+    extension_id uuid NOT NULL,
+    version text NOT NULL CHECK (btrim(version) <> ''),
+    published_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    display_name text NOT NULL CHECK (btrim(display_name) <> ''),
+    description text,
+    icon jsonb CHECK (jsonb_typeof(icon)='object'),
+    config jsonb NOT NULL CHECK (jsonb_typeof(config)='object'),
+    artifacts jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(artifacts)='array'),
+    client_version_range text,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE(extension_id,version)
+);

@@ -67,7 +67,8 @@ type MailView struct {
 }
 type StoredMail struct {
 	Mail
-	EncryptedPassword []byte
+	SecretID          string `json:"-"`
+	EncryptedPassword []byte `json:"-"`
 	Revision          int64
 }
 

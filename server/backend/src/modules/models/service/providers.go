@@ -31,7 +31,7 @@ type Service struct {
 const keyID = "models-v1"
 
 func binding(p domain.Provider) []byte {
-	return []byte(strings.Join([]string{"enterprise-models", keyID, p.ID, p.Config.API, p.Config.BaseURL}, "\x00"))
+	return []byte(strings.Join([]string{"v1", "model_provider", keyID, p.ID, "api_key", p.SecretID, p.Config.API, p.Config.BaseURL}, "\x00"))
 }
 
 func (s Service) Save(ctx context.Context, a domain.Actor, id string, rev int64, in domain.Change) (domain.Provider, error) {
@@ -72,6 +72,14 @@ func (s Service) Save(ctx context.Context, a domain.Actor, id string, rev int64,
 		}
 		switch in.KeyAction {
 		case "replace":
+			p.AuthMode = "apiKey"
+			if !old.HasKey || p.Config.API != old.Config.API || p.Config.BaseURL != old.Config.BaseURL {
+				sid, err := uuid.NewV7()
+				if err != nil {
+					return p, err
+				}
+				p.SecretID = sid.String()
+			}
 			seal := s.Vault.Seal
 			if old.KeyInUse {
 				seal = s.Vault.SealExisting
@@ -84,10 +92,29 @@ func (s Service) Save(ctx context.Context, a domain.Actor, id string, rev int64,
 			p.KeyID = keyID
 			p.HasKey = true
 		case "clear":
+			p.SecretID = ""
+			p.AuthMode = "apiKey"
+			if p.Kind == "custom" {
+				p.AuthMode = "none"
+			}
 			p.Cipher = nil
 			p.KeyID = ""
 			p.HasKey = false
 		case "keep":
+			if id == "" && p.Kind == "custom" {
+				p.AuthMode = "none"
+			}
+			if old.AuthMode == "apiKey" && !old.HasKey && p.Enabled {
+				return p, domain.MissingKey
+			}
+			if old.HasKey && p.Enabled {
+				if old.KeyID != keyID {
+					return p, domain.Unavailable
+				}
+				if _, err := s.Vault.Open(old.Cipher, binding(old)); err != nil {
+					return p, domain.Unavailable
+				}
+			}
 			if old.HasKey && (p.Config.BaseURL != old.Config.BaseURL || p.Config.API != old.Config.API) {
 				return p, domain.Changed
 			}
@@ -177,6 +204,9 @@ func (s Service) Probe(ctx context.Context, a domain.Actor, in domain.Probe, rev
 			}
 		} else {
 			target = p.ID
+		}
+		if in.KeyAction == "keep" && p.AuthMode == "apiKey" && !p.HasKey {
+			return report, domain.MissingKey
 		}
 		if in.KeyAction == "keep" && p.HasKey {
 			if p.Config.API != in.API || p.Config.BaseURL != in.BaseURL {
