@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"github.com/q4speed/1panel-dsh/server/backend/src/modules/models"
 	"github.com/q4speed/1panel-dsh/server/backend/src/modules/tools"
 	"github.com/q4speed/1panel-dsh/server/backend/src/platform/database"
 	"github.com/q4speed/1panel-dsh/server/backend/src/platform/httpx"
@@ -15,5 +14,5 @@ func modules(ctx context.Context, pool *database.Pool, dir string) ([]httpx.Modu
 	if err := ext.Service.Seed(ctx); err != nil {
 		return nil, err
 	}
-	return []httpx.Module{models.New(pool.ORM, dir).Routes(), ext.Routes()}, nil
+	return ManagedModules(pool.ORM, dir)
 }

@@ -1,4 +1,4 @@
-// Package models wires administration only. Client delivery belongs to a later release.
+// Package models wires the model service and its administration endpoints.
 package models
 
 import (

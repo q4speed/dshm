@@ -1,0 +1,129 @@
+openapi: 3.0.3
+info: {title: 1Panel DSH client synchronization, version: 1.0.0}
+servers: [{url: /api/v1/client/sync}]
+security: [{session: []}]
+paths:
+  /config:
+    get:
+      operationId: managedConfig
+      responses:
+        '200':
+          description: Complete authorized snapshot. Compare the received bytes verbatim.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Snapshot'}
+        default: {$ref: '#/components/responses/Error'}
+  /credentials:
+    post:
+      operationId: requestCredentials
+      parameters: [{$ref: '#/components/parameters/Write'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sha256, refs]
+              properties:
+                sha256: {$ref: '#/components/schemas/Digest'}
+                refs: {type: array, uniqueItems: true, items: {type: string}}
+      responses:
+        '200':
+          description: Only requested authorized credentials. Never cache or log.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sha256, values]
+                properties:
+                  sha256: {$ref: '#/components/schemas/Digest'}
+                  values: {type: object, additionalProperties: {type: string}}
+        '409': {description: Configuration changed. Discard and refetch.}
+        default: {$ref: '#/components/responses/Error'}
+  /artifacts/{extensionId}/{versionId}/{fileId}:
+    get:
+      operationId: downloadManagedArtifact
+      parameters:
+        - {in: path, name: extensionId, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: versionId, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: fileId, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Authorized current release only
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        default: {$ref: '#/components/responses/Error'}
+  /events:
+    get:
+      operationId: syncEvents
+      responses:
+        '200':
+          description: SSE hints for reloads. Reconnect always requires a full check.
+          content:
+            text/event-stream:
+              schema: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /receipts:
+    post:
+      operationId: confirmSynchronization
+      parameters: [{$ref: '#/components/parameters/Write'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sha256, status]
+              properties:
+                sha256: {$ref: '#/components/schemas/Digest'}
+                status: {type: string, enum: [applied, blocked]}
+      responses:
+        '200': {description: Accepted for this session}
+        '409': {description: Newer state available}
+        default: {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: dsh_client}
+  parameters:
+    Write: {name: X-DSH-Request, in: header, required: true, schema: {type: string, enum: ['1']}}
+  responses:
+    Error:
+      description: Authorization, validation or service error with request ID
+  schemas:
+    Digest: {type: string, pattern: '^[0-9a-f]{64}$'}
+    Snapshot:
+      type: object
+      required: [instanceId, subjectId, complete, providers, extensions, credentialRefs]
+      properties:
+        instanceId: {type: string}
+        subjectId: {type: string}
+        complete: {type: boolean, enum: [true]}
+        providers: {type: array, items: {$ref: '#/components/schemas/Resource'}}
+        extensions: {type: array, items: {$ref: '#/components/schemas/Resource'}}
+        credentialRefs: {type: array, uniqueItems: true, items: {type: string}}
+    Resource:
+      type: object
+      required: [id, kind, key, revision, name, config]
+      properties:
+        id: {type: string}
+        kind: {type: string, enum: [provider, connector, plugin, skill]}
+        key: {type: string}
+        name: {type: string}
+        revision: {type: integer, format: int64}
+        version: {type: string}
+        versionId: {type: string}
+        clientVersionRange: {type: string}
+        config: {type: object}
+        refs: {type: object, additionalProperties: {type: string}}
+        artifacts:
+          type: array
+          items:
+            type: object
+            required: [role, path, fileKey, size, sha256]
+            properties:
+              role: {type: string}
+              path: {type: string}
+              fileKey: {type: string}
+              size: {type: integer}
+              sha256: {$ref: '#/components/schemas/Digest'}
